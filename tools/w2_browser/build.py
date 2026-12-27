@@ -101,8 +101,12 @@ def phone_client():
         'App list closed. Stop access on W2 or let it expire.': 'App list closed.',
     }.items():
         page = page.replace(original, demo)
-    page = page.replace('<script>', '<link rel="stylesheet" href="link.css">'
-                        '<script src="link.js"></script><script>')
+    # On a cold Pages load the button can render before the transport arrives.
+    # Only enable it after the client has installed its click handler.
+    page = page.replace('<button id="connect">', '<button id="connect" disabled>')
+    page = page.replace('</style>', '</style><link rel="stylesheet" href="link.css">')
+    page = page.replace('</script>', "\nif (window.simulatedBluetooth) $('connect').disabled = false;\n</script>")
+    page = page.replace('<script>', '<script src="link.js"></script><script>')
     page = page.replace('<title>', '<meta http-equiv="Content-Security-Policy" '
                         'content="connect-src \'none\'; object-src \'none\'"><title>')
     (SITE / 'link.html').write_text(page, encoding='utf8')
