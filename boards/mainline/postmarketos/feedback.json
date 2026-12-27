@@ -1,0 +1,23 @@
+{
+  "name": "$device",
+  "parent-name": "default",
+  "profiles": [
+    {
+      "name": "quiet",
+      "feedbacks": [
+        {"event-name":"button-pressed", "type":"VibraRumble", "duration":22},
+        {"event-name":"w2-tap", "type":"VibraRumble", "duration":22},
+        {"event-name":"w2-notice", "type":"VibraRumble", "duration":85},
+        {"event-name":"w2-timer", "type":"VibraRumble", "duration":350, "count":2, "pause":90},
+        {"event-name":"w2-alarm", "type":"VibraRumble", "duration":880, "count":3, "pause":120},
+        {"event-name":"w2-downbeat", "type":"VibraRumble", "duration":72},
+        {"event-name":"message-new-instant", "type":"VibraRumble", "duration":90},
+        {"event-name":"timeout-completed", "type":"VibraRumble", "duration":350, "count":2, "pause":90},
+        {"event-name":"w2-interval", "type":"VibraRumble", "duration":385, "count":3, "pause":80},
+        {"event-name":"w2-turn", "type":"VibraRumble", "duration":220},
+        {"event-name":"w2-urgent", "type":"VibraRumble", "duration":940, "count":4, "pause":80},
+        {"event-name":"alarm-clock-elapsed", "type":"VibraRumble", "duration":880, "count":3, "pause":120}
+      ]
+    }
+  ]
+}

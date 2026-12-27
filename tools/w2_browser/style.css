@@ -1,0 +1,285 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --line: #2a3039;
+  --mint: #75edbd;
+  --soft: #9da8b8;
+  --shell: #14181f;
+  --mono: "SFMono-Regular", Consolas, monospace;
+  background: var(--shell);
+  color: #f3f6fa;
+  font: 15px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body, h1, h2, h3, p, fieldset { margin: 0 }
+body { min-height: 100svh; display: flex; flex-direction: column }
+button, input {
+  background: #1e232c;
+  color: inherit;
+  border: 1px solid #303743;
+  border-radius: 10px;
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 12px;
+  min-height: 44px;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+  touch-action: manipulation;
+}
+button:hover:enabled { background-color: #29313d; border-color: #445060 }
+button:active:enabled { transform: translateY(1px) }
+button:disabled { cursor: wait }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
+[hidden] { display: none !important }
+svg { display: block; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round }
+header, .heading, .model, .tips, .tips span, #status { display: flex; align-items: center }
+header { height: 72px; padding: 0 30px; border-bottom: 1px solid var(--line); gap: 10px }
+.logo { width: 32px; height: 36px; color: var(--mint); stroke-width: 2.25 }
+h1, h2 { font-size: 21px; letter-spacing: -.65px; font-weight: 650 }
+#status { margin-left: auto; font-size: 13px; gap: 8px; color: var(--soft); padding-right: 20px; border-right: 1px solid var(--line) }
+#status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffc77e }
+#status.live::before { background: var(--mint); box-shadow: 0 0 10px #75edbd55 }
+header button, .heading button { border-color: transparent; background: transparent; min-height: 36px; padding: 8px; color: #cdd5df }
+main { flex: 1; display: grid; grid-template-columns: 1fr clamp(332px, 27vw, 384px) }
+.stage { display: grid; grid-template-rows: 1fr auto; min-width: 0 }
+.desk {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 500px;
+  background: radial-gradient(circle, #8299ae26 .85px, transparent 1px) center / 22px 22px,
+              radial-gradient(ellipse at 49% 42%, #293440, #151b23 65%, #10151c);
+}
+.device {
+  position: absolute;
+  width: min(62%, 68vh, 560px);
+  aspect-ratio: 1;
+  --curve: 50%;
+  --edge: 9%;
+  isolation: isolate;
+  border-radius: var(--curve);
+  box-shadow: 0 22px 44px #0006;
+}
+.strap {
+  position: absolute;
+  inset: -100vh 23%;
+  border-inline: 1px solid #0a0b0e;
+  box-shadow: inset 3px 0 4px #60666d55, inset -4px 0 5px #050609, 8px 0 30px #0006;
+  background:
+    linear-gradient(90deg, #0d1015, transparent 4%, #0009 5%, #555a633d 6%, transparent 9% 90%, #0009 94%, #484d573d 95%, #16181b 100%),
+    repeating-linear-gradient(0deg, #ffffff06 0 1px, #0002 1px 3px),
+    linear-gradient(90deg, #292e34, #363b42 38%, #202329);
+}
+.lug {
+  position: absolute; inset: -4% 15% 60%;
+  clip-path: polygon(0 100%, 4% 4%, 7% 0, 13% 0, 14% 9%, 86% 9%, 87% 0, 93% 0, 96% 4%, 100% 100%);
+  background: linear-gradient(90deg, #08090b, #89909a 6%, #25282e 12%, #0a0c0e 14% 86%, #484d53 87%, #1f2329 94%, #878a90);
+}
+.bottom { transform: rotate(180deg); inset: 60% 15% -4% }
+.side {
+  position: absolute;
+  min-height: 0; padding: 0; width: 7%; height: 12%;
+  right: .3%; top: 22.5%; transform: rotate(-24deg);
+  border-radius: 23%; border: 1px solid #090b0d;
+  background: repeating-linear-gradient(0deg, #0006 0 2px, transparent 2px 4px), linear-gradient(90deg, #525860 50%, #11151a 64%, #858993 90%, #27282d);
+  box-shadow: 2px 2px 4px #0007;
+}
+.side.power::before { content: ""; position: absolute; inset: 3% 17% 3% 73%; border-radius: 3px; background: #61ddb0 }
+.side.back { top: 65.5%; transform: rotate(24deg) }
+.side:hover { filter: brightness(1.6) }
+.side:active:enabled { translate: -3px; transform: rotate(-24deg) }
+.side.back:active:enabled { transform: rotate(24deg) }
+.case, .bezel, .glass { position: absolute; border-radius: var(--curve) }
+.case {
+  inset: 0;
+  background: conic-gradient(#565b60, #a7adb3 11%, #20242b 20%, #090d10 28%, #494e54 37%, #101318 46%, #3a4048 55%, #797e85 65%, #13171d 73%, #4e555e 82%, #adb3ba 91%, #565b60);
+  box-shadow: 0 1px 1px 2px #07090c, inset 0 0 2px 1px #ffffff5c, 0 8px 6px #0006;
+}
+.case::before {
+  content: ""; position: absolute; inset: 1%; border-radius: inherit;
+  background: linear-gradient(145deg, #383e44, #171b20 45%, #22262b 70%, #111418);
+  box-shadow: inset 0 0 3px 2px #0008, 0 0 2px 1px #0009;
+}
+.bezel {
+  inset: 2.1%;
+  background: repeating-conic-gradient(#b4bcc688 0deg .45deg, transparent .45deg 30deg),
+              repeating-conic-gradient(#7b828c77 0deg .25deg, transparent .25deg 6deg);
+  mask: radial-gradient(closest-side, transparent 94%, black 94.5%);
+}
+.glass {
+  inset: var(--edge); overflow: hidden;
+  background: #080c12;
+  box-shadow: 0 0 0 3px #070809, 0 0 0 5px #15191e, 0 0 0 6px #464a5099, 0 0 0 7px #090a0b;
+}
+.device[data-shape=square] { --curve: 16%; --edge: 6%; width: min(58%, 63vh, 510px) }
+.device[data-shape=square] .bezel { display: none }
+.device[data-shape=square] .glass { border-radius: 2% }
+.device[data-shape=square] .side { transform: none; right: -3% }
+canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; user-select: none }
+canvas:active { cursor: grabbing }
+#boot { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: #080c12 }
+#boot span { width: 100px; height: 100px; border: 3px solid #212b34; border-top-color: var(--mint); animation: loading 1s linear infinite; border-radius: 50% }
+#boot strong { font-size: 30px; position: absolute; top: calc(50% - 39px) }
+#boot small { color: var(--soft); text-align: center; max-width: 200px }
+@keyframes loading { to { transform: rotate(360deg) } }
+#toast { position: absolute; bottom: 14px; background: #262d37; padding: 12px 18px; border: 1px solid #444b55; border-radius: 12px; max-width: 90% }
+.tips { justify-content: center; flex-wrap: wrap; gap: 10px 32px; border-top: 1px solid var(--line); padding: 20px 10px; font-size: 13px; color: #b5becc }
+.tips span { gap: 8px }
+.tips svg { color: var(--soft) }
+aside { border-left: 1px solid var(--line); padding: clamp(22px,4vh,42px) clamp(22px,2vw,32px) }
+.model, .heading { justify-content: space-between }
+.model h2 { font-size: 24px }
+.model span { font: 13px var(--mono); color: var(--soft) }
+p { color: var(--soft); font-size: 14px }
+fieldset { min-width: 0; padding: 0; border: none }
+fieldset:disabled { opacity: .65 }
+.shapes, .pair, .shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.shapes { background: #0e1117; border-radius: 12px; border: 1px solid var(--line); padding: 4px; gap: 4px; margin-top: 20px }
+.shapes button { background: transparent; color: var(--soft); border-color: transparent; min-height: 38px; border-radius: 8px }
+.shapes [aria-pressed=true] { color: var(--mint); border-color: #35594f; background: #1c3532 }
+aside section { border-top: 1px solid var(--line); padding-top: clamp(17px,3vh,30px); margin-top: clamp(20px,3.4vh,34px) }
+h3 { color: #a2adbd; text-transform: uppercase; font-size: 11px; letter-spacing: 1.4px; font-weight: 650; line-height: 20px }
+.pair, .shortcuts, #notify { margin-top: 14px }
+.pair button { gap: 7px; min-height: 46px }
+kbd { font: 12px var(--mono); border: 1px solid #39414d; padding: 2px 5px; border-radius: 5px; color: #b3bdca; background: #171b22 }
+.pair kbd { margin-left: auto }
+#browse { min-height: 26px; padding: 0; gap: 3px; font-size: 13px; color: var(--mint); margin: -3px 0 }
+#browse svg { width: 15px }
+.shortcuts { grid-template-columns: repeat(3, 1fr) }
+.shortcuts button { flex-direction: column; height: clamp(69px,9.4vh,86px); font-size: 13px; padding: 0 3px }
+.shortcuts svg { width: 24px; height: 24px; color: var(--mint) }
+[data-open=launcher] svg { color: #8cbfff }
+[data-open=quick] svg { color: #ffb884 }
+[data-open=inbox] svg { color: #c6a5ff }
+[data-open=faces] svg { color: #ff91aa }
+[data-open=settings] svg { color: #aebcce }
+.shortcuts button[aria-current=true] { background: #1c302d; border-color: #498172 }
+#notify { width: 100%; background: var(--mint); color: #0a2520; font-weight: 600 }
+#notify:hover { background: #a2f6d3 }
+.note { margin-top: 14px; font-size: 13px; line-height: 1.55 }
+dialog { width: min(420px, 92vw); padding: 24px; color: inherit; background: var(--shell); border: 1px solid #353f4d; border-radius: 18px; box-shadow: 0 24px 60px #0006 }
+dialog::backdrop { background: #04080dbb }
+dialog p { margin-top: 16px; line-height: 1.6; color: #c4ccda }
+input { margin: 16px 0; width: 100% }
+#results { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; height: min(50vh, 360px); overflow-y: auto; padding: 4px }
+@media (max-height: 780px) {
+  header { height: 58px }
+  aside { padding-block: 16px }
+  aside section { padding-top: 14px; margin-top: 16px }
+  .shapes, .pair, .shortcuts, #notify { margin-top: 10px }
+  .tips { padding: 14px 8px }
+}
+@media (max-width: 970px) {
+  .device { width: min(78%, 64vh, 490px) }
+  .device[data-shape=square] { width: min(76%, 62vh, 456px) }
+  .tips { gap: 12px; font-size: 12px }
+}
+@media (max-width: 760px) {
+  main { display: block }
+  header { padding: 0 12px; gap: 5px; height: 58px }
+  .logo { width: 24px }
+  h1 { font-size: 17px }
+  #status { font-size: 0; padding-right: 3px; margin-right: 1px }
+  header button { padding: 5px; font-size: 12px; gap: 4px }
+  .desk { min-height: min(119vw, 565px) }
+  .device { width: min(83%, 430px) }
+  .device[data-shape=square] { width: min(81%, 420px) }
+  .tips { padding: 12px 5px; gap: 6px 12px }
+  .tips span { gap: 4px }
+  .tips svg { width: 16px }
+  aside { max-width: 490px; margin: auto; border: 0; padding: 18px 20px 26px }
+  .stage { border-bottom: 1px solid var(--line) }
+  .pair kbd { display: none }
+  .model h2 { font-size: 21px }
+  aside section { margin-top: 18px; padding-top: 16px }
+}
+@media (max-width: 390px) { .tips span:last-child { display: none } }
+@media (prefers-reduced-motion: reduce) { #boot span { animation: none } }
+
+.profiles {
+  display: flex; gap: 4px; padding: 4px; margin-left: auto;
+  background: #0e1117; border: 1px solid var(--line); border-radius: 13px;
+}
+.profiles button { padding: 8px 16px; font-weight: 600; white-space: nowrap; border-radius: 9px }
+.profiles [aria-pressed=true] { background: #1c3532; border-color: #35594f; color: var(--mint) }
+.profiles .connected svg { color: var(--mint) }
+.profiles .connected::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint) }
+@media (max-width: 970px) {
+  header { gap: 5px; padding-inline: 14px }
+  .profiles button { padding-inline: 9px; gap: 6px; font-size: 13px }
+  #status { padding-right: 8px; font-size: 0; gap: 0 }
+}
+.withPhone main { grid-template-columns: minmax(0, 1fr) clamp(385px, 34vw, 490px) }
+#phone {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-content: center;
+  grid-template-columns: minmax(0, 370px);
+  gap: 14px;
+  height: max(680px, 100dvh - 72px);
+  padding: 18px 22px;
+  background: linear-gradient(150deg, #1a2029, #11161c);
+}
+.phoneLinks, .gbRow { display: flex; gap: 8px }
+.handset {
+  position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  border-radius: 36px; border: 6px solid #05070b;
+  background: #080c12; overflow: hidden;
+  box-shadow: 0 0 0 1px #727986, 0 0 0 3px #292f38, 0 12px 32px #0005;
+  padding-bottom: 12px;
+}
+.handset::after { position: absolute; content: ""; background: #adb5bf; bottom: 4px; left: 36%; right: 36%; height: 3px; border-radius: 4px }
+.systemBar { display: flex; padding: 10px 19px 5px; justify-content: space-between; font-size: 11px; color: #bac4d2 }
+.systemBar::after { content: ""; position: absolute; left: calc(50% - 6px); top: 10px; width: 12px; height: 12px; background: #010305; border-radius: 50%; border: 1px solid #191f26 }
+.phoneLinks select { flex: 1; min-width: 0; background: #20262e; border-radius: 10px; border: 1px solid var(--line); padding: 0 12px; font: inherit }
+#linkFrame { width: 100%; height: 100%; border: 0; color-scheme: dark }
+#gadget { padding: 16px 18px 26px; overflow-y: auto; background: #10151d; scrollbar-width: thin; scrollbar-color: #36414f transparent }
+#gadget h2 { font-size: 23px }
+#gadget p, #gadget label { font-size: 13px; color: #bdc7d7 }
+#gadget h3 { margin-top: 18px; margin-bottom: 9px; color: #a9c9ff; letter-spacing: .7px }
+#gadget button, #gadget input { width: 100%; padding: 9px; margin-block: 5px; min-height: 39px; font-size: 13px }
+#gadget button { background: #28364c; border: 0; border-radius: 15px; color: #dae7ff }
+#gadget button:enabled:hover { filter: brightness(1.2) }
+#gadget button:disabled { opacity: .6; cursor: default }
+#gadget #gbConnect, #gadget #gbSend { background: #a1c8ff; color: #112747; font-weight: 650 }
+.gbDevice { padding: 14px 16px 9px; border-radius: 17px; margin: 12px 0 6px; background: #1e2938 }
+.gbDevice p { margin: 4px 0 }
+#gbBattery { float: right; color: var(--mint) }
+#gadget #gbResult { position: sticky; top: -16px; background: #10151d; z-index: 2; color: #a1c8ff; padding: 9px 0; border-bottom: 1px solid var(--line) }
+#track { font-size: 14px; padding-bottom: 6px }
+@media (max-height: 780px) { #phone { height: max(600px, 100dvh - 58px) } }
+@media (max-width: 970px) {
+  .withPhone .tips span:last-child { display: none }
+  .withPhone .device { width: min(86%, 60vh) }
+}
+@media (max-width: 760px) {
+  header { flex-wrap: wrap; height: 104px; padding: 4px 10px 8px; row-gap: 2px }
+  .profiles { order: 1; width: 100%; max-width: 490px; margin-inline: auto; gap: 2px }
+  .profiles button { flex: 1 0 auto; padding-inline: 5px; font-size: 13px }
+  .profiles svg { width: 16px; height: 16px }
+  .withPhone .tips { display: none }
+  .withPhone .desk { min-height: 0; height: 37svh }
+  .withPhone .device { width: min(33svh, 78vw) }
+  .withPhone .device[data-shape=square] { width: min(32svh, 76vw) }
+  #phone { height: max(340px, 63dvh - 105px); padding: 7px 12px; gap: 8px; margin: auto }
+  .handset { border-radius: 22px; padding-bottom: 0; border-width: 3px }
+  .systemBar, .handset::after { display: none }
+  .handset { grid-template-rows: minmax(0,1fr) }
+  .phoneLinks button, .profiles button { min-height: 33px }
+}
+@media (max-width: 500px) {
+  header { gap: 3px; padding: 0 8px }
+  #restart { font-size: 0; gap: 0 }
+  #restart svg { width: 17px }
+  #expand { display: none }
+}
+@media (max-width: 370px) { .profiles svg { display: none } }
+@media (max-width: 350px) { #status { display: none } h1 { margin-right: auto; font-size: 15px } }

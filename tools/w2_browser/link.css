@@ -1,0 +1,17 @@
+:root { font-size: 14px; scrollbar-width: thin; scrollbar-color: #36414f transparent }
+body { margin: 0 }
+main { padding: 16px 18px 22px; margin: auto; overflow-wrap: anywhere }
+main > p:not(:first-of-type), main > details:first-of-type, #homePanel, #remotePanel { display: none }
+h1 { margin: 0; font-size: 23px }
+p { font-size: 13px; line-height: 1.45; margin: 9px 0 14px }
+input,textarea,button,select { padding: 11px; border-radius: 12px; margin: 6px 0 10px }
+button { min-height: 40px }
+textarea { height: 62px; resize: vertical }
+nav { margin: 12px 0 18px; gap: 7px }
+nav button { font-size: 13px; padding: 12px 10px; text-align: center }
+details { margin: 18px 0; padding-top: 13px }
+summary { font-size: 14px }
+#state { font-size: 13px; padding: 6px 0 }
+#send,#sendTest { margin: 4px 0 }
+#charge { font-weight: 650 }
+#designSettings label { margin: 4px 0 }

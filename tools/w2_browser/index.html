@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151b">
+  <title>W2 Simulator · AllCall W2</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2369efb3'/%3E%3Cpath d='M6 10l5 13 5-11 5 11 5-13' stroke='%2311151b' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+  <script defer src="app.js"></script>
+  <script defer src="phone.js"></script>
+</head>
+<body>
+  <header>
+    <svg class="logo" viewBox="0 0 32 36" aria-hidden="true">
+      <path d="M8 7l2-5h12l2 5M8 29l2 5h12l2-5"/>
+      <circle cx="16" cy="18" r="13.5"/><path d="M8 14l4 9 4-8 4 8 4-9"/>
+    </svg>
+    <h1>W2 Simulator</h1>
+    <nav class="profiles" aria-label="Simulator views">
+      <button data-client="watch" aria-pressed="true" aria-controls="controls" disabled><i data-icon="watch"></i>Watch</button>
+      <button data-client="w2" aria-pressed="false" aria-controls="phone" disabled><i data-icon="phone"></i>W2 Link</button>
+      <button data-client="gb" aria-pressed="false" aria-controls="phone" disabled><i data-icon="link"></i>Gadgetbridge</button>
+    </nav>
+    <span id="status" role="status">Starting</span>
+    <button id="restart" title="Restart with fresh sample data"><i data-icon="restart"></i>Restart</button>
+    <button id="expand" aria-label="Full screen" title="Full screen"><i data-icon="expand"></i></button>
+    <button id="help" aria-label="About this simulator" title="About this simulator"><i data-icon="help"></i></button>
+  </header>
+  <main>
+    <section class="stage" aria-label="Watch preview">
+      <div class="desk">
+        <div class="device" data-shape="circle">
+          <div class="strap"></div>
+          <div class="lug top"></div><div class="lug bottom"></div>
+          <button class="side power" data-key="power" aria-label="Watch power key" title="Power"></button>
+          <button class="side back" data-key="back" aria-label="Watch back key" title="Back"></button>
+          <div class="case"><div class="bezel"></div></div>
+          <div class="glass">
+            <canvas width="400" height="400" aria-label="Interactive watch display" tabindex="0"></canvas>
+            <div id="boot"><span></span><strong>W2</strong><small id="progress">Loading simulator…</small></div>
+          </div>
+        </div>
+        <div id="toast" role="status" hidden></div>
+      </div>
+      <div class="tips">
+        <span><i data-icon="tap"></i>Tap to select</span>
+        <span><i data-icon="swipe"></i>Drag to swipe</span>
+        <span><i data-icon="hold"></i>Hold 5s to edit the face</span>
+      </div>
+    </section>
+    <aside id="controls">
+      <div class="model"><h2>AllCall W2</h2><span>400 × 400</span></div>
+      <p>postmarketOS</p>
+      <fieldset disabled>
+        <div class="shapes">
+          <button data-shape="circle" aria-pressed="true"><i data-icon="circle"></i>Circle</button>
+          <button data-shape="square" aria-pressed="false"><i data-icon="square"></i>Square</button>
+        </div>
+        <section class="keys">
+          <h3>Device buttons</h3>
+          <div class="pair">
+            <button data-key="back"><i data-icon="back"></i>Back<kbd>Esc</kbd></button>
+            <button data-key="power"><i data-icon="power"></i>Power<kbd>P</kbd></button>
+          </div>
+        </section>
+        <section>
+          <div class="heading">
+            <h3>Quick launch</h3>
+            <button id="browse">All apps<i data-icon="next"></i></button>
+          </div>
+          <div class="shortcuts">
+            <button data-open="home"><i data-icon="home"></i>Home</button>
+            <button data-open="launcher"><i data-icon="apps"></i>Apps</button>
+            <button data-open="quick"><i data-icon="controls"></i>Controls</button>
+            <button data-open="inbox"><i data-icon="bell"></i>Inbox</button>
+            <button data-open="faces"><i data-icon="face"></i>Faces</button>
+            <button data-open="settings"><i data-icon="settings"></i>Settings</button>
+          </div>
+        </section>
+        <section class="events">
+          <h3>Simulation</h3>
+          <button id="notify"><i data-icon="message"></i>Send test notification</button>
+        </section>
+      </fieldset>
+      <p class="note">Uses sample data. Changes last until you restart or reload.</p>
+    </aside>
+    <aside id="phone" hidden>
+      <div class="handset">
+        <div class="systemBar"><time></time><span>Android demo</span></div>
+        <iframe title="W2 Link" id="linkFrame"></iframe>
+        <div id="gadget" hidden>
+          <h2>Gadgetbridge</h2>
+          <div class="gbDevice">
+            <div><strong>AllCall W2</strong><output id="gbBattery"></output></div>
+            <p>AsteroidOS · <span id="gbState">Disconnected</span></p>
+            <button id="gbConnect">Connect to W2</button>
+          </div>
+          <p id="gbResult" role="status">Connect to control the simulated watch directly.</p>
+          <fieldset disabled id="gbActions">
+            <h3>Notifications</h3>
+            <label>Sender<input id="gbSender" value="Sam Bell" maxlength="45"></label>
+            <label>Message<input id="gbText" value="Coffee after the hike?" maxlength="120"></label>
+            <div class="gbRow"><button id="gbSend">Send alert</button><button id="gbRemove" disabled>Remove</button></div>
+            <div class="gbRow"><button id="gbCall">Incoming call</button><button id="gbFind">Find watch</button></div>
+            <h3>Sync to watch</h3>
+            <button id="gbRead">Read watch battery</button>
+            <div class="gbRow"><button id="gbWeather">3-day forecast</button><button id="gbTime">Phone time</button></div>
+            <h3>Media controls</h3>
+            <div id="track"></div>
+            <div class="gbRow"><button id="gbPlay">Play</button><button id="gbNext">Next track</button></div>
+            <p>Playback controls update both screens. No audio plays.</p>
+          </fieldset>
+        </div>
+      </div>
+      <div class="phoneLinks">
+        <button id="phoneBack" aria-label="Back on watch"><i data-icon="back"></i></button>
+        <select id="watchPage" aria-label="Open on watch"></select>
+        <button id="phoneHome" aria-label="Watch home"><i data-icon="home"></i></button>
+      </div>
+    </aside>
+  </main>
+  <dialog id="catalog" aria-labelledby="catalogTitle">
+    <div class="heading"><h2 id="catalogTitle">All apps</h2><button aria-label="Close" data-close><i data-icon="close"></i></button></div>
+    <input type="search" placeholder="Search apps" aria-label="Search apps" autofocus>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <div class="heading"><h2 id="aboutTitle">Using the W2</h2><button aria-label="Close" data-close><i data-icon="close"></i></button></div>
+    <p>Tap the time to open Apps. Swipe sideways through the groups. On the watch face, swipe down for Controls, up for Inbox, or sideways for widgets. Hold the face for five seconds to customize it.</p>
+    <p>Use the upper side button or <kbd>P</kbd> to go home, dim or wake. The lower button or <kbd>Esc</kbd> goes back. Arrow keys swipe in the direction of the arrow.</p>
+    <p>Choose W2 Link or Gadgetbridge and select Connect to W2. The simulator handles pairing and watch approvals automatically. Choose Watch to return to the controls and stay connected. Switching phone apps ends sharing.</p>
+    <p>The W2 shell uses temporary sample data. The phone views run a local copy of W2 Link and simulate Gadgetbridge’s AsteroidOS features. They never connect to real devices or boot Android. Linux, X11 and physical hardware are unavailable.</p>
+  </dialog>
+  <noscript>Enable JavaScript to run the W2 simulator.</noscript>
+</body>
+</html>
