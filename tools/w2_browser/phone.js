@@ -18,7 +18,7 @@ function request(op, params = {}) {
 const wire = window.phoneTransport = {
   connect: profile => request("connect", {profile}),
   disconnect: () => request("disconnect"),
-  packet: (serial, key, bytes, start) => request("packet", {serial, key, bytes, start}),
+  packet: (serial, key, bytes) => request("packet", {serial, key, bytes}),
 };
 
 function renderPhone(next) {

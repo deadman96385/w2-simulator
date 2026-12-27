@@ -8,9 +8,7 @@ from dbus_next.errors import DBusError
 from dbus_next.signature import Variant
 import w2_companion as companion
 from w2_asteroid import LEVEL, UPDATE, SUFFIX
-from w2_backup_pages import KINDS
-from w2_design import APPLIED, REVIEW, snapshot
-from w2_design_pages import SCOPES
+from w2_design import APPLIED
 from w2_phone_time import TIME_SET
 
 ADAPTER = '/org/bluez/hci0'
@@ -40,7 +38,9 @@ class LocalBus:
         if message.member == 'GetManagedObjects':
             adapter = {key: {} for key in companion.MANAGERS}
             adapter[companion.ADAPTER] = {'Powered': Variant('b', True)}
-            body = [{ADAPTER: adapter}]
+            phone = {'Adapter': Variant('o', ADAPTER), 'Address': Variant('s', '02:00:00:00:00:42'),
+                     'Paired': Variant('b', True), 'Connected': Variant('b', True), 'Bonded': Variant('b', True)}
+            body = [{ADAPTER: adapter, PEER: {'org.bluez.Device1': phone}}]
         elif message.member == 'Get' and message.body == [companion.ADAPTER, 'Powered']:
             body = [Variant('b', True)]
         elif message.member not in ('AddMatch', 'RegisterAgent', 'RequestDefaultAgent',
@@ -105,48 +105,12 @@ class Phone:
                 w.push(page)
         w.dirty = True
 
-    def start_read(self, key, option):
-        """Prepare one phone-initiated transfer, never its subsequent polling reads."""
-        w, link = self.watch, self.link
-        if key == '9':
-            self.show('phoneapps')
-            link.app_access.end()
-            link.app_access.begin(PEER)
-        elif key == '8':
-            scope = int(option)
-            if scope not in SCOPES:
-                raise ValueError('Unknown settings section.')
-            link.design.reset()
-            link.design.scope = scope
-            link.design.allow()
-        elif key == '7':
-            self.show('screenshot')
-            link.shot.clear()
-            link.shot.start_live()
-        elif key == '5':
-            link.find.arm()
-        elif key == '3':
-            self.show('phonefile')
-            link.close_files()
-            link.files.open()
-        elif key == 'a':
-            if option not in KINDS:
-                raise ValueError('Unknown backup section.')
-            self.show('backupsend')
-            w.section = option
-            w.backup_peer = PEER
-            link.backup_out.clear()
-            link.backup_out.offer(PEER, w.prepare_backup(option).text.encode())
-
     def before_write(self, key):
         link = self.link
-        if key in ('time', '4'):
+        if key == 'time':
             self.show('phonetime')
             link.clear_preview()
             self.allow_preview(link.preview)
-        elif key == '2':
-            self.show('phoneturn')
-            link.turns.enabled = True
         elif key == 'find':
             link.find.arm()
         elif key == '00008001':
@@ -162,20 +126,10 @@ class Phone:
 
     def after_write(self, key, packet):
         w, link = self.watch, self.link
-        if key == '8' and link.design.phase == REVIEW:
-            design = link.design
-            design.review_snapshot = snapshot(w, design.scope)
-            design.reviewed.update(design.changes())
-            if design.check():
-                design.apply(replace=design.checked != design.base)
-            if design.phase == REVIEW:
-                raise ValueError(design.error or 'Could not apply settings.')
-            if design.phase == APPLIED:
-                self.show('home')
-        elif key == '3' and link.files.state == 'A':
-            link.files.accept(link)
-        elif key == 'a' and link.backup_out.result == 'Phone confirmed':
+        if key == '8' and link.design.phase == APPLIED:
             self.show('home')
+        elif key in ('2', '3', '4'):
+            self.show({'2': 'phoneturn', '3': 'phonefile', '4': 'phonetime'}[key])
         elif key == '5' and packet.startswith(b'P'):
             self.show('findphone')
             link.find.start_phone()
@@ -190,7 +144,7 @@ class Phone:
             self.show('musicphone')
             w.remote_request()
 
-    def exchange(self, serial, key, data, start=None):
+    async def exchange(self, serial, key, data):
         link = self.link
         if not link.active or serial != self.serial or not link.allowed:
             raise ValueError('Reconnect to W2 first.')
@@ -198,15 +152,15 @@ class Phone:
         if link.gadgetbridge:
             uuid = {'battery': LEVEL, 'alert': UPDATE, 'find': UPDATE, 'time': TIME_SET}.get(key, key + SUFFIX)
         else:
-            if len(key) != 1 or key not in '12345789ab':
+            if len(key) != 1 or key not in '12345789abd':
                 raise ValueError('Unsupported W2 Link feature.')
             uuid = companion.UUID[:-1] + key
         channel = link.bus.channels.get(uuid)
         if not channel:
             raise ValueError('Characteristic unavailable.')
         if data is None:
-            if start and not link.gadgetbridge:
-                self.start_read(key, start)
+            if key == 'd':
+                return json.dumps(list(await channel.ReadValue.__wrapped__(channel, OPTIONS)))
             return json.dumps(list(channel.ReadValue.__wrapped__(channel, OPTIONS)))
         packet = bytes(json.loads(data))
         self.before_write(key)

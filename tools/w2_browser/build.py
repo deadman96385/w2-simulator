@@ -82,25 +82,6 @@ def phone_client():
     page = page.replace('navigator.mediaDevices', 'window.unavailableCamera')
     page = page.replace("if(!phone && !confirm('Alert '+(device.name||'the connected W2')+"
                         "' for up to 12 seconds?'))return", "")
-    # The Android client normally explains how to prepare the physical watch.
-    # In this build the worker performs those steps when the phone initiates a request.
-    for original, demo in {
-        'Choose Allow once on W2.': 'Ready to launch apps.',
-        'Allow one edit on the watch.': 'Choose a section to edit.',
-        'Choose Allow on W2.': 'Ready to receive a backup.',
-        'Tap Share on the watch first.': 'Ready for live view.',
-        'Allow turns on your watch.': 'Ready for directions.',
-        'Tap Receive on your watch.': 'Ready to send files.',
-        'Loaded · edit one draft before permission expires.': 'Loaded · edit and apply to W2.',
-        'Offer file': 'Send file',
-        ' · Next, tap Done and Receive on W2.': ' · Ready for the next file.',
-        '. Tap Done on watch.': '.',
-        'Directions ended. Allow turns again to restart.': 'Directions ended.',
-        'Receipt confirmed. Keep or delete the watch export on W2.': 'Backup received.',
-        'Expired. Allow again on W2.': 'Expired. Reload the app list.',
-        'App list closed. Stop access on W2 or let it expire.': 'App list closed.',
-    }.items():
-        page = page.replace(original, demo)
     # On a cold Pages load the button can render before the transport arrives.
     # Only enable it after the client has installed its click handler.
     page = page.replace('<button id="connect">', '<button id="connect" disabled>')

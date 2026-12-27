@@ -1,4 +1,4 @@
-"""One watch-approved W2 Link file. No receiver privileges survive service shutdown."""
+"""One W2 Link file at a time. No receiver privileges survive service shutdown."""
 import hashlib
 import os
 from pathlib import Path
@@ -145,10 +145,12 @@ class Receiver:
         self.until = self.checked = 0
         self.line = 0
         self.last_draw = -1
+        self.direct = False
         self.paused = self.confirming = False
 
-    def open(self):
-        if self.state == '-':
+    def open(self, *, direct=False):
+        if self.state in ('-', 'R'):
+            self.direct = direct
             self.state = 'R'
             self.until = elapsed()+120
 
@@ -238,6 +240,8 @@ class Receiver:
                 self.state = 'H'
                 self.metadata = raw
             self.token, self.peer = token, link.allowed
+            if self.direct and self.state == 'A':
+                self.accept(link)
         else:
             require(op == b'D' and self.state == 'S' and body and offset == self.offset
                     and offset+len(body) <= self.spec.estimated)

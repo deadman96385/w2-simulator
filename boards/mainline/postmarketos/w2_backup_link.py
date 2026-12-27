@@ -19,6 +19,7 @@ class BackupOut:
         self.clear()
 
     def clear(self, reason=''):
+        self.direct = False
         self.data = b''
         self.peer = None
         self.sid = self.seq = self.offset = self.crc = self.until = self.limit = 0
@@ -36,12 +37,13 @@ class BackupOut:
                     and not w.ringing and not w.recording and not w.concealed and not w.mode_dim
                     and not w.speech.curtain and not w.cover_due())
 
-    def offer(self, peer, data):
-        if (not self.available or self.link.watch.page != 'backupsend'
+    def offer(self, peer, data, *, direct=False):
+        if (not self.available or (not direct and self.link.watch.page != 'backupsend')
                 or not peer or peer != self.link.allowed or self.state
                 or not isinstance(data, bytes) or not 0 < len(data) <= LIMIT):
             raise ValueError('Check connection')
         self.clear()
+        self.direct = direct
         self.peer = peer
         self.sid = token()
         self.data = data
@@ -52,7 +54,7 @@ class BackupOut:
     def tick(self):
         if not self.state:
             return
-        if self.link.watch.page != 'backupsend' or not self.available or self.peer != self.link.allowed:
+        if (not self.direct and self.link.watch.page != 'backupsend') or not self.available or self.peer != self.link.allowed:
             self.clear('Session ended')
         elif elapsed() >= self.until:
             self.clear('Timed out')

@@ -1,4 +1,4 @@
-"""Review phone permissions for one Companion session, including bonded reconnects."""
+"""Review pairing choices and remember one W2 Link phone for bonded reconnects."""
 import asyncio
 
 from dbus_next import Message, MessageType
@@ -48,6 +48,17 @@ class Consent:
             self.draft[key] = not self.draft[key]
             self.link.watch.dirty = True
 
+    def remember(self):
+        link = self.link
+        if link.allowed and not link.gadgetbridge and not link.pager:
+            link.watch.opts['link_phone'] = dict(path=link.allowed,
+                **{key: bool(link.enabled(key)) for key, _ in CHOICES})
+
+    def forget(self, path):
+        saved = self.link.watch.opts.get('link_phone', {})
+        if path and saved.get('path') == path:
+            self.link.watch.opts['link_phone'] = {}
+
     def approve(self, path, connected=None):
         link = self.link
         if not link.active or link.allowed or not self.draft:
@@ -56,6 +67,7 @@ class Consent:
         self.draft.clear()
         link.allowed = path
         link.connected = connected
+        self.remember()
         link.failure = ''
         link.activity.reset()
         link.watch.dirty = True
@@ -158,7 +170,11 @@ class ConsentPages:
     def draw_pairing(self, now):
         link = self.link
         self.header('Match code?')
-        self.text(200, 133, link.code, 39, BLUE)
+        if link.gadgetbridge or link.pager:
+            self.text(200, 133, link.code, 39, BLUE)
+        else:
+            self.text(200, 114, link.code, 34, BLUE)
+            self.text(200, 149, 'Trust phone for W2 controls', 16, GOLD)
         self.consent_choices(link.consent)
         self.pair_chip(133, 304, 124, 'Decline', lambda: link.answer(False), CARD, RED, 49, 17)
         self.pair_chip(267, 304, 124, 'Match', lambda: link.answer(True), MINT, INK, 49, 17)
@@ -182,7 +198,7 @@ class ConsentPages:
 
     def draw_linkreview(self, now):
         c = self.link.consent
-        self.header('Allow phone?')
+        self.header('Allow phone?' if self.link.gadgetbridge or self.link.pager else 'Trust phone?')
         if not c.selected or not self.link.active:
             self.text(200, 184, 'Device changed', 22, GOLD)
             self.row_chip(274, 200, 'Back', self.back, height=48)

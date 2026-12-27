@@ -142,6 +142,7 @@ PREFS = dict(
     timers=[],
     timer_id='',
     gadgetbridge=False,
+    link_phone={},  # Last approved W2 Link bond and its sharing choices. Never exported.
     share_charge=True,
     share_messages=True,
     accent=0,

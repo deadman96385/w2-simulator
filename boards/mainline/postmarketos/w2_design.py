@@ -1,4 +1,4 @@
-"""One versioned W2 Link edit with local review, conflict checks and persistent Undo."""
+"""W2 Link editing with phone or watch review, conflict checks and persistent Undo."""
 
 from copy import deepcopy
 import json
@@ -206,6 +206,7 @@ class Design:
         self.reset()
 
     def reset(self, phase=CLOSED):
+        self.direct = False
         self.review_snapshot = None
         self.reviewed = set()
         self.phase = phase
@@ -220,11 +221,12 @@ class Design:
     def online(self):
         return self.link.find.online and not self.link.gadgetbridge
 
-    def allow(self):
+    def allow(self, *, direct=False):
         w = self.link.watch
         if not self.online or not w.compatible or self.phase in (EDITING, REVIEW):
             return
         self.reset(EDITING)
+        self.direct = direct
         self.ident = token()
         self.peer = self.link.allowed
         self.until = elapsed()+300
@@ -257,6 +259,13 @@ class Design:
         self.draft = tuple(values)
         self.phase = REVIEW
         self.until = elapsed()+300
+        if self.direct:
+            # The phone reviewed this exact base. Never replace a concurrent watch edit.
+            self.checked = self.base
+            self.apply()
+            if self.phase != APPLIED:
+                self.reset(KEPT)
+                raise ValueError('Reload settings')
         self.link.note('design')
 
     def changes(self):

@@ -215,10 +215,10 @@ class LinkPages:
             else:
                 self.row_chip(305, 184, 'Cancel', current(cancel), height=48)
         elif phase == 'permissions':
-            self.header('New access')
+            self.header('New access' if link.gadgetbridge else 'Trust phone?')
             name = 'New phone' if private else shorten(setup.peer.name, 264, face(18).getlength)
             self.text(200, 120, name, 18, BLUE, width=264)
-            self.text(200, 147, 'This session only' if private else setup.peer.address, 16, SOFT)
+            self.text(200, 147, ('This session only' if link.gadgetbridge else 'W2 controls') if private else setup.peer.address, 16, SOFT)
             for key, label, y in (('messages', 'Messages in', 191), ('charge', 'Battery out', 244)):
                 on = setup.draft[key]
                 self.row_chip(y, 266, label + (' · On' if on else ' · Off'),

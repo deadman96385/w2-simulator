@@ -29,12 +29,12 @@ async function boot() {
   self.onmessage = ({data}) => data.request ? exchange(data) : update(data);
 }
 
-async function exchange({request, op, profile, serial, key, bytes, start}) {
+async function exchange({request, op, profile, serial, key, bytes}) {
   try {
     let value;
     if (op === "connect") value = await phone.connect(profile);
     else if (op === "disconnect") phone.disconnect();
-    else value = JSON.parse(phone.exchange(serial, key, bytes == null ? undefined : JSON.stringify(bytes), start));
+    else value = JSON.parse(await phone.exchange(serial, key, bytes == null ? undefined : JSON.stringify(bytes)));
     postMessage({request, value});
   } catch (error) {
     // The watch reports permission changes and rejected packets as D-Bus errors.

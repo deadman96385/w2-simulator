@@ -3,14 +3,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>W2 Link</title>
 <style>
+body:not(.older) .legacy,body.older .direct,body.older #sectionLabel,body.older #backupLabel{display:none}
+
 :root{color-scheme:dark;font:17px system-ui;background:#080c12;color:#f1f6fc}
-main{max-width:29rem;margin:2vh auto;padding:1rem}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0 1.4rem}
-nav button{background:#192436;color:#c3dcff;margin:0;font-size:.92rem;text-align:left;padding:1rem .8rem}
-nav button:first-child{color:#69efb3;background:#12312f}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:32rem;margin:auto;padding:0 1rem calc(6rem + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+#mast{gap:.5rem;min-height:4.4rem}
+h1{font-size:1.36rem;margin:0;white-space:nowrap}
+#state{font-size:.84rem;text-align:right;max-width:65%}
+#device{display:flex;align-items:center;gap:1rem;padding:1.15rem;border-radius:1.5rem;
+ background:linear-gradient(120deg,#123836,#152638 80%);border:1px solid #284149}
+#device>div{flex:1;min-width:0}
+#device svg{width:35%;max-width:7rem}
+#dashboard #device h2{font-size:1.23rem;margin:0 0 .25rem}
+#device.connected #connect{background:#263c50;color:#cce5ff}
+#device.connected #charge{font-size:1.1rem;font-variant-numeric:tabular-nums;color:#7df6c2}
+#device output{font-size:.87rem;font-weight:600}
+#device button{margin:.85rem 0 0;font-size:.94rem;padding:.78rem .6rem;min-height:46px}
+#device #readCharge{padding:0;background:none;color:#a8ceff;text-align:left;margin:0;font-size:.85rem}
+#device #readCharge:disabled{display:none}
+#dashboard h2,#sectionTitle{letter-spacing:-.025em;font-size:1.14rem;margin:1.25rem 0 .75rem}
+#shortcuts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem}
+#shortcuts button,#back{background:#182433;color:#edf4ff;text-align:left;margin:0;font-size:.95rem;
+ padding:.9rem;border-radius:1.1rem;font-weight:600}
+#shortcuts svg,#tabs svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#shortcuts svg{margin-bottom:.75rem;color:#8ac4ff}
+#shortcuts button:nth-child(2) svg{color:#c5a2ff}
+#shortcuts button:nth-child(3) svg{color:#69efb3}
+#shortcuts button:nth-child(4) svg{color:#ffbd7d}
+#shortcuts #goClock{grid-column:1/-1;display:flex;gap:.8rem;align-items:center}
+#goClock svg{margin:0}
+#tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,32rem);
+ z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem;
+ background:#101823;border-top:1px solid #263545;padding:.35rem .45rem calc(.35rem + env(safe-area-inset-bottom))}
+#tabs button,#sections button{color:#afc2db;background:transparent;font-size:.78rem;margin:0;
+ padding:.5rem .15rem;min-height:46px;border-radius:.9rem;font-weight:600}
+#tabs svg{margin:0 auto .23rem;width:22px;height:22px}
+#tabs [aria-current=page],#sections [aria-current=page]{background:#183934;color:#7df6c2}
+#sections{display:flex;padding:.22rem;border-radius:1rem;background:#141f2d;margin-bottom:1.1rem}
+#back{width:auto;font-size:.9rem;color:#9acbff;min-height:44px;padding:.55rem .9rem}
+#sectionTitle{font-size:1.5rem}
+#dashboard p,#transportHelp,#help{font-size:.87rem}
+#help{margin:1.1rem 0}
+main>details{border:none;margin:0;padding:0}
+main>details:not([open]),main>details>summary{display:none}
+#message{margin-top:1rem}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffdc75;outline-offset:2px}
+button:active:not(:disabled){filter:brightness(1.25)}
+input[type=file]{max-width:100%;font-size:.9rem;padding:.8rem}
+@media(max-width:355px){:root{font-size:16px}main{padding-inline:.75rem}#device{gap:.6rem;padding:.9rem}}
 #shotImage{display:block;width:100%;border-radius:1.25rem;margin:.9rem 0}
 #shotStatus{color:#80bdff;font-variant-numeric:tabular-nums}
-#designSettings label{color:#b1c6e0}
+#designSettings label{color:#b1c6e0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+ align-items:center;gap:.6rem;border-bottom:1px solid #213146;padding:.45rem 0}
+#designForm #designSettings select{margin:0;padding:.68rem .5rem;min-height:46px}
+#sectionLabel{font-size:.88rem;color:#afc2db}
+#sectionLabel select{font-size:1rem;color:#fff;margin:0}
+#designPicker{display:flex;gap:.5rem;align-items:flex-end;margin:.5rem 0 .75rem}
+#designPicker label{flex:1;min-width:0}
+#designPicker button{width:auto;margin:0}
+#designForm details{margin:.7rem 0;padding:.75rem 0}
+#designStatus,#designTarget,#designSize{font-size:.86rem;margin:.45rem 0}
+#designSettings select{min-width:0}
 #designSettings select{color:#f1f6fc;padding:.82rem}
 #designSettings legend{font-weight:700;color:#69efb3}
 header{display:flex;justify-content:space-between;align-items:center}
@@ -33,7 +89,7 @@ summary{font-weight:700;cursor:pointer}
 #mirrorResult{color:#80bdff;min-height:1.5rem;overflow-wrap:anywhere}
 #mirrorCode{font-variant-numeric:tabular-nums}
 #readCharge,#sendTest{background:#23364b;color:#bae0ff;margin-top:.6rem}
-#state,#delivery,#transfer{color:#80bdff;min-height:1.5rem}
+#state,#delivery,#transfer,#messageStatus{color:#9acbff;min-height:1.3rem}
 #remoteDialog{background:#080c12;color:inherit;border:1px solid #334257;border-radius:1.2rem;
  width:min(94vw,56rem);box-sizing:border-box;max-height:96dvh;overscroll-behavior:contain}
 #remoteDialog::backdrop{background:#020406e8}
@@ -57,29 +113,65 @@ summary{font-weight:700;cursor:pointer}
 #designBar{display:flex;gap:2px;height:1rem;margin:.6rem 0;border-radius:.5rem;overflow:hidden}
 #appChoices[hidden], #appChoices button[hidden]{display:none}
 #appChoices button{font-size:1.3rem;min-height:4rem;margin:.65rem 0;color:#f1f6fc;background:#23364b}
-#appChoices #appStop{background:#ff897e;color:#080c12}
+#appChoices #appStop{background:#23364b;color:#bae0ff;grid-column:1/-1}
+@media(min-width:360px){
+ #appChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.75rem}
+ #appChoices button{margin:0;padding:.65rem .35rem;font-size:1rem}
+}
 #appChoices button:focus-visible{outline:4px solid #ffdc75;outline-offset:2px}
 #appStatus{color:#80bdff;line-height:1.45}
 </style>
 <main>
-<header><h1>W2 Link</h1><output id="charge"></output></header>
-<p>In Companion choose W2 Link and tap Start BLE. Select W2 below, compare codes and review the permissions on your watch.</p>
+<header id="mast"><h1>W2 Link</h1><div id="state" role="status">Disconnected</div></header>
+<section id="dashboard">
+<div id="device">
+<svg viewBox="0 0 120 152" aria-hidden="true">
+<path d="M31 0H89L96 46V106L89 152H31L24 106V46Z" fill="#2b4855"/>
+<path d="M35 8H85M34 15H86M34 137H86M35 144H85" stroke="#42616e" stroke-width="3"/>
+<rect x="109" y="52" width="10" height="24" rx="5" fill="#81a2ab"/>
+<circle cx="60" cy="76" r="54" fill="#09151e" stroke="#94b8bd" stroke-width="4"/>
+<circle cx="60" cy="76" r="44" fill="none" stroke="#71939e" stroke-dasharray="2 21.04" stroke-width="5"/>
+<path d="M60 34a42 42 0 0 1 42 42" fill="none" stroke="#6df3b7" stroke-width="5" stroke-linecap="round"/>
+<path d="M39 61L60 76L82 49" fill="none" stroke="#effaff" stroke-width="6" stroke-linecap="round"/>
+<path d="M60 76L76 104" stroke="#6df3b7" stroke-width="2"/>
+<circle cx="60" cy="76" r="5" fill="#6df3b7"/></svg>
+<div><h2>My W2</h2><output id="charge"></output>
+<button id="readCharge" type="button" disabled>Refresh battery</button>
+<button id="retryPair" hidden>Retry pairing</button>
+<button id="connect">Connect to W2</button></div>
+</div>
+<p id="pairHelp">Start BLE in Companion on W2. Choose your watch here and match the codes to pair.</p>
+<h2>Quick controls</h2>
+<div id="shortcuts">
+<button id="goSettings" data-page="designPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9m6 0h3M3 17h3m6 0h9"/><circle cx="15" cy="6" r="3"/><circle cx="9" cy="17" r="3"/></svg>Watch settings</button>
+<button id="goApps" data-page="appSection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Open an app</button>
+<button id="goLive" data-page="shotPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8M9 8l6 3-6 3Z"/></svg>Live screen</button>
+<button id="goFind" data-page="findPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>Find a device</button>
+<button id="goClock" data-page="clockPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>Compare clocks</button>
+</div>
+<details id="help"><summary>Connection help</summary>
 <p>Changing phones? Open <a href="w2-switch.html" style="color:#80bdff">W2 Switch</a> on the new phone first.</p>
-<details><summary>Already paired?</summary>
-<p>Connect here and open the status in Companion. Choose Saved devices on the watch and approve this phone for the session.</p>
+<p>Upgrading from an older watch build? If your existing bond is unrecognized, select this phone once in Companion → Link details → Saved devices.</p>
+<p id="transportHelp">Use Web Bluetooth in a supported browser on a secure origin. W2 Link only sends entries and files you choose.</p>
 </details>
-<button id="connect">Connect to W2</button>
-<button id="readCharge" type="button" disabled>Read watch battery</button>
-<div id="state" role="status">Disconnected</div>
-<nav aria-label="Manage this watch">
-<button type="button" id="goSettings">Watch settings</button>
-<button type="button" id="goLive">Live screen</button>
-<button type="button" id="goApps">Open an app</button>
-<button type="button" id="goBackup">Watch backup</button>
+</section>
+<button id="back" hidden>‹ My watch</button>
+<h2 tabindex="-1" id="sectionTitle" hidden></h2>
+<nav id="sections" aria-label="Features" hidden>
+<button data-page="message">Message</button><button data-page="mirrorPanel">Mirror</button><button data-page="turnPanel">Turns</button>
+<button data-page="shotPanel">Screen</button><button id="remoteTab" data-page="remotePanel">Camera &amp; slides</button><button data-page="homePanel">Home</button>
+<button data-page="filePanel">Send files</button><button id="goBackup" data-page="backupPanel">Backup</button>
+</nav>
+<nav id="tabs" aria-label="Main navigation">
+<button data-group="Watch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M8 6l1-4h6l1 4M8 18l1 4h6l1-4M12 9v3l2 1"/></svg>Watch</button>
+<button data-group="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4ZM7 9h10M7 13h6"/></svg>Share</button>
+<button data-group="Remotes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M9 9l6 3-6 3Z"/></svg>Remotes</button>
+<button data-group="Files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 11h20"/></svg>Files</button>
 </nav>
 <details id="appSection">
 <summary>Open an app on W2</summary>
-<p>On the watch, open Settings → Display → Accessibility and tap the phone icon. Review the apps and choose Allow once. The watch must stay awake on that screen.</p>
+<p class="legacy">On the watch, open Settings → Display → Accessibility and tap the phone icon. Review the apps and choose Allow once. The watch must stay awake on that screen.</p>
+<p class="direct">Pick an app to open it on W2.</p>
 <button type="button" disabled id="appLoad">Show available apps</button>
 <div id="appStatus" role="status">Connect to W2 Link first.</div>
 <div id="appChoices" role="group" aria-label="Choose one app on your watch" hidden>
@@ -91,23 +183,24 @@ summary{font-weight:700;cursor:pointer}
 <button type="button" id="app5">Performance</button>
 <button type="button" id="app6">System</button>
 <button type="button" id="app7">Haptics</button>
-<button type="button" id="appStop">Stop access</button>
+<button type="button" id="appStop">Close app list</button>
 </div>
 </details>
-<form id="message">
+<form id="message" hidden>
 <label>Notification title<input required id="title" value="Phone"></label>
 <label>Message<textarea required rows="3" id="body"></textarea></label>
 <button disabled id="send">Send to watch</button>
 <button type="button" disabled id="sendTest">Send test notification</button>
+<div role="status" id="messageStatus"></div>
 <div id="messagePreview" hidden role="status">
 <strong id="byteCount"></strong>
 <p id="excerpt" dir="auto"></p>
 <button id="sendExcerpt" type="button">Send shortened message</button>
 </div>
 </form>
-<details>
+<details id="mirrorPanel">
 <summary>Mirror an alert</summary>
-<p>For a scheduled watch alert, open Next alert → phone and enter its code below. Calendar and reminder copies with a matching code leave ringing to the watch. Messages always use their own forwarding rule.</p>
+<p>Leave the code blank for a new alert. To match an existing watch alert, use its occurrence code. Calendar and reminder copies with a matching code leave ringing to the watch. Messages always use their own forwarding rule.</p>
 <form id="mirrorForm">
 <label>Type<select id="mirrorType">
 <option value="R">Reminder</option><option value="C">Calendar</option><option value="M">Message</option>
@@ -121,11 +214,12 @@ summary{font-weight:700;cursor:pointer}
 <button type="button" id="mirrorCheck" disabled>Check dismissal</button>
 <p role="status" id="mirrorResult">Connect to W2 Link.</p>
 </form>
-<p>Reuse a code only for a retry. New alert resets this form. A watch dismissal is available after Undo expires if Watch → phone was enabled before sending. Clearing a copy leaves local alarms alone.</p>
+<p>Reuse a code only for a retry. New alert resets this form. Check for a dismissal after Undo expires, before disconnecting. Clearing a copy leaves local alarms alone.</p>
 </details>
-<details>
+<details id="turnPanel">
 <summary>Phone turns</summary>
-<p>On the watch, open Sharing → Phone turns → Allow turns. Send a new cue to signal a turn. Update distance to refresh the same cue silently. The card expires after 30 seconds.</p>
+<p class="legacy">On the watch, open Sharing → Phone turns → Allow turns. Send a new cue to signal a turn. Update distance to refresh the same cue silently. The card expires after 30 seconds.</p>
+<p class="direct">Send a new turn or update its distance silently. Each cue lasts 30 seconds.</p>
 <form id="directions">
 <label>Maneuver<select id="maneuver">
 <option value="left">Turn left</option><option value="right">Turn right</option>
@@ -144,13 +238,19 @@ summary{font-weight:700;cursor:pointer}
 </details>
 <details id="designPanel">
 <summary>Watch settings, face and workouts</summary>
-<p>On W2 open Remotes → sliders. Tap the section name to choose what to share. Options include Display &amp; keys, Alerts &amp; touch, Daily routines, Inbox &amp; privacy, Watch face and Intervals. Tap Allow once. Edit within five minutes. You approve the final changes on the watch.</p>
-<button id="designLoad" disabled>Load from watch</button>
+<p class="legacy">On W2 open Remotes → sliders. Tap the section name to choose what to share. Options include Display &amp; keys, Alerts &amp; touch, Daily routines, Inbox &amp; privacy, Watch face and Intervals. Tap Allow once. Edit within five minutes. You approve the final changes on the watch.</p>
+<div id="designPicker">
+<label id="sectionLabel">Settings section<select id="sectionChoice">
+<option value="1">Watch face</option><option value="2">Intervals</option><option value="3">Face + intervals</option>
+<option value="4">Display &amp; keys</option><option value="8">Alerts &amp; touch</option>
+<option value="16">Daily routines</option><option value="32">Inbox &amp; privacy</option></select></label>
+<button id="designLoad" disabled>Load</button>
+</div>
 <div id="designStatus" role="status">Connect to W2 Link first.</div>
 <form id="designForm" hidden autocomplete="off">
 <p id="designTarget"></p>
 <details><summary>Reusable presets</summary>
-<p>Save just these settings as an editable JSON file. To load one, give access to the same sections on W2. Review changes before sending.</p>
+<p>Save just these settings as an editable JSON file. Load presets for the selected section. Review changes before sending.</p>
 <button id="designExport" type="button">Save preset</button>
 <label>Load preset<input type="file" id="designImport" accept=".json,application/json"></label>
 <div id="designFileStatus" role="status"></div>
@@ -192,27 +292,34 @@ summary{font-weight:700;cursor:pointer}
 </fieldset>
 <div id="designDelta"></div>
 <p id="designSize"></p>
-<button id="designSend" disabled>Send for review</button>
+<button id="designSend" disabled>Apply to watch</button>
 </form>
 <button id="designCheck" hidden>Check watch decision</button>
 </details>
 <details id="backupPanel">
 <summary>Receive a watch backup</summary>
-<p>On the watch, open Storage → Backup and review one export. Choose Send a copy and check the connected phone before allowing. Keep this page visible.</p>
-<p>Backups are plain text. Save in a private folder under a new name. Confirm only after checking the download. Acknowledging receipt lets the watch offer to delete its export.</p>
+<p class="legacy">On the watch, open Storage → Backup and review one export. Choose Send a copy and check the connected phone before allowing. Keep this page visible.</p>
+<p class="direct">Create a copy of one section on this phone. Keep this page visible.</p>
+<p class="legacy">Backups are plain text. Save in a private folder under a new name. Confirm only after checking the download. Acknowledging receipt lets the watch offer to delete its export.</p>
+<p class="direct">Backups are plain text. Save in a private folder and check your copy before confirming.</p>
+<label id="backupLabel">Backup section<select id="backupChoice">
+<option>Preferences</option><option>Contacts</option><option>Calendar</option></select></label>
 <button id="receiveBackup" disabled>Receive backup</button>
 <button id="cancelBackup" disabled>Cancel</button>
 <div role="status" id="backupStatus">Connect to W2 Link first.</div>
 <a id="saveBackup" style="color:#69efb3" download hidden>Save backup</a>
 <button id="confirmBackup" hidden disabled>I saved it</button>
-<p>To restore, choose the .w2backup file under Send a file. Accept it on W2, then review changes on the watch.</p>
+<p class="legacy">To restore, choose the .w2backup file under Send a file. Accept it on W2, then review changes on the watch.</p>
+<p class="direct">Send a .w2backup file under Send files. Restoring over existing data is a separate action on W2.</p>
 </details>
 <details id="shotPanel">
 <summary>Live view and screenshots</summary>
-<p>For live view, open Remotes → Screenshot on W2. Tap the phone icon and Allow, then Receive below. Public menus and a private clock update as frames arrive. Opening personal content ends sharing.</p>
-<p>On W2 open Remotes → Screenshot → Start. Tap Snap on the face or a supported screen. Check the preview and tap Share on W2 before receiving here.</p>
-<button id="receiveShot" disabled>Receive</button>
+<p class="legacy">For live view, open Remotes → Screenshot on W2. Tap the phone icon and Allow, then Receive below. Public menus and a private clock update as frames arrive. Opening personal content ends sharing.</p>
+<p class="direct">Start a two-minute view of the clock and public menus. Private screens end sharing.</p>
+<p class="legacy">On W2 open Remotes → Screenshot → Start. Tap Snap on the face or a supported screen. Check the preview and tap Share on W2 before receiving here.</p>
+<button id="receiveShot" disabled>Start live view</button>
 <div role="status" id="shotStatus">Connect to W2 Link first.</div>
+<button id="freeze" hidden>Keep this frame</button>
 <img id="shotImage" alt="Shared W2 screen" width="400" height="400" style="max-width:100%;height:auto" hidden>
 <a id="shotSave" style="color:#69efb3" download="W2-screen.png" hidden>Save PNG</a>
 <button id="shotCancel" disabled>Cancel</button>
@@ -220,7 +327,8 @@ summary{font-weight:700;cursor:pointer}
 </details>
 <details id="homePanel">
 <summary>Smart home</summary>
-<p>Control up to three Home Assistant favorites for five minutes. On W2, open Remotes → Devices → Smart home and tap Allow once.</p>
+<p class="legacy">Control up to three Home Assistant favorites for five minutes. On W2, open Remotes → Devices → Smart home and tap Allow once.</p>
+<p class="direct">Share up to three Home Assistant favorites with W2 for five minutes.</p>
 <p>Use only your trusted HTTPS server. The token stays in this tab and is cleared when you stop. Lights can switch or dim. Each scene requires confirmation on the watch.</p>
 <label>Home Assistant origin <input id="homeURL" type="url" autocomplete="off" placeholder="https://home.example.org"></label>
 <label>Access token <input id="homeToken" type="password" autocomplete="off" spellcheck="false"></label>
@@ -233,12 +341,15 @@ summary{font-weight:700;cursor:pointer}
 </details>
 <details id="remotePanel">
 <summary>Camera and slides</summary>
-<p>On the watch tap W2 Link → Remotes, choose Camera or Slides and tap Allow once. Keep this page visible. End the session here or go Back on W2.</p>
+<p class="legacy" id="remoteHelp">On the watch tap W2 Link → Remotes, choose Camera or Slides and tap Allow once. Keep this page visible. End the session here or go Back on W2.</p>
+<p class="direct">Keep this page visible. End the session here or go Back on W2.</p>
+<div id="cameraSetup">
 <label>Camera framing<select id="framing">
 <option value="off">Phone only</option><option value="on">Share a small monochrome preview with W2</option>
 </select></label>
 <p>Allow the camera only for this session. No microphone. Each photo replaces the last one. Save before closing.</p>
 <button disabled id="openCamera">Open camera</button>
+</div>
 <label>Local slides in filename order<input type="file" id="deck" accept="image/png,image/jpeg" multiple></label>
 <p>Select up to 100 JPEG or PNG images. Slides stay on this device.</p>
 <button disabled id="present">Present slides</button>
@@ -254,7 +365,7 @@ summary{font-weight:700;cursor:pointer}
 <details id="findPanel">
 <summary>Find a device</summary>
 <p>Use only with the W2 you just paired. Keep this page visible. Each permission lasts five minutes or one alert. Stop on either device. Alerts end within 12 seconds.</p>
-<p>On W2, open Companion → Find → Find watch → Allow 5 min.</p>
+<p class="legacy">On W2, open Companion → Find → Find watch → Allow 5 min.</p>
 <button disabled id="locate">Find watch</button>
 <label>On this phone<select id="sound">
 <option value="visual">Visual only</option><option value="beep">Visual and beep at current volume</option>
@@ -263,36 +374,58 @@ summary{font-weight:700;cursor:pointer}
 <strong id="locator" role="alert">Connect to W2 Link first.</strong>
 <button disabled id="stopFind">Stop</button>
 </details>
-<details>
+<details id="clockPanel">
 <summary>Compare clocks</summary>
-<p>Tap Sharing → Phone time → Allow once. Compare the local time, date and UTC offset of this device with the watch. The preview leaves both clocks unchanged.</p>
+<p class="legacy">Tap Sharing → Phone time → Allow once. Compare the local time, date and UTC offset of this device with the watch. The preview leaves both clocks unchanged.</p>
+<p class="direct">Check the difference between phone and watch time without changing either clock.</p>
 <form id="compare">
 <label>Phone battery in percent (optional, enter manually)<input id="level" type="number" min="0" max="100" step="1"></label>
 <button id="snapshot" disabled>Compare</button>
 <div id="result" role="status"></div>
 </form>
 </details>
-<details>
+<details id="filePanel">
 <summary>Send files</summary>
-<p>Open Sharing on the watch, tap the download arrow and choose Receive. Check the filename and version on both screens before accepting. Files are saved with a phone- prefix. Rename duplicates first.</p>
+<p class="legacy">Open Sharing on the watch, tap the download arrow and choose Receive. Check the filename and version on both screens before accepting. Files are saved with a phone- prefix. Rename duplicates first.</p>
+<p class="direct">Send one file at a time. W2 adds a phone- prefix and keeps existing files. Rename duplicates first.</p>
 <label>Choose a route, guide, departure, picture, sound or watch face
 <input id="file" type="file" multiple accept=".gpx,.w2map,.txt,.json,.png,.jpg,.wav,.w2face,.w2backup,.w2sync"></label>
-<p>Offer one file at a time. For the next file, tap Done and Receive on W2, then Offer here. Removing a queued file leaves saved files alone.</p>
+<p class="legacy">Offer one file at a time. For the next file, tap Done and Receive on W2, then Offer here. Removing a queued file leaves saved files alone.</p>
+<p class="direct">Removing a queued file leaves saved files alone.</p>
 <div id="fileQueue" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></div>
 <button id="skipFile" hidden>Remove first file</button>
 <label>Packet size<select id="packet"><option value="20">20 bytes · Compatibility</option><option value="180">180 bytes · Faster</option></select></label>
 <p>Up to 512 KiB per file, including offline maps (.w2map). Desktop lists (.w2sync) up to 128 KiB. Tap Review on the watch to inspect changes before applying. Watch faces (.w2face) and backups (.w2backup) up to 256 KiB. After saving, tap Review on the watch to try the face. Text guides up to 16 KiB and .card.json departures up to 32 KiB. Keep this page open. If interrupted, reconnect to the same watch and tap Resume.</p>
-<button disabled id="offer">Offer file</button>
+<button disabled id="offer">Send file</button>
 <progress id="progress" value="0" max="1" style="width:100%"></progress>
 <div id="transfer" role="status">Connect to W2 Link to send files.</div>
 <button disabled id="cancel" style="background:#ff8198">Cancel transfer</button>
 </details>
-<p>This page sends only manual entries and files you select. It does not access your location. This page uses Web Bluetooth and needs a supported browser in a secure context.</p>
+
 </main>
 <script>
 const service='be048fb0-8291-4ce2-96b5-c19ea12c4400'
 const $=id=>document.getElementById(id)
-let device,channel,turns,lastCue
+let device,channel,turns,lastCue,commands
+// Only explicit user actions start a new operation. Polling stays on the original port.
+async function startControl(feature,option=0){
+ const port=commands
+ if(!port)return
+ try{
+  await port.writeValueWithResponse(Uint8Array.of(1,feature,option))
+  if(port!==commands)throw Error()
+ }catch{throw Error('W2 could not start this action. Finish any active session and retry.')}
+}
+function setClientMode(legacy){
+ document.body?.classList.toggle('older',legacy)
+ $('designLoad').textContent=legacy?'Load from watch':'Load'
+ $('designSend').textContent=legacy?'Send for review':'Apply to watch'
+ $('receiveShot').textContent=legacy?'Receive':'Start live view'
+ if(!job)$('offer').textContent=legacy?'Offer file':'Send file'
+ $('pairHelp').hidden=!!channel && !legacy
+ if(legacy)$('pairHelp').textContent='Older watch software. Use the approvals shown in each section or update W2.'
+ else $('pairHelp').textContent='Start BLE in Companion on W2. Choose your watch here and match the codes to pair.'
+}
 let sequence=0
 let clock,files,job,operation,io=Promise.resolve()
 function serial(fn){
@@ -319,7 +452,7 @@ $('skipFile').onclick=()=>{
 function fileButtons(){
  $('skipFile').disabled=!!job || !!operation
  $('offer').disabled=!files || !!operation
- $('offer').textContent=job?'Resume':'Offer file'
+ $('offer').textContent=job?'Resume':'Send file'
  $('file').disabled=!!job || !!operation
  $('cancel').disabled=!job || !!job.cancel
 }
@@ -409,6 +542,11 @@ $('mirrorRemove').onclick=()=>sendMirror('-')
 $('mirrorCheck').onclick=()=>sendMirror('?')
 $('mirrorForm').oninput=()=>{if(!mirrorBusy)mirrorButtons(mirrorPort?'Ready.':'Mirror unavailable.')}
 function reset(){
+ $('device').classList?.remove('connected')
+ $('retryPair').hidden=true
+ $('retryPair').onclick=null
+ commands=null
+ $('messageStatus').textContent=''
  clearMirror(null)
  chargeRequest=null
  $('readCharge').disabled=true
@@ -433,6 +571,7 @@ function reset(){
  fileButtons()
  fileStatus(job?'Disconnected. Reconnect to the same watch to resume.':'Connect to W2 Link to send files.')
  channel=turns=lastCue=null
+ setClientMode(false)
  buttons()
  $('delivery').textContent='Connect to W2 Link to send directions.'
  $('send').disabled=$('sendTest').disabled=true
@@ -444,21 +583,61 @@ if(!navigator.bluetooth){
  $('state').textContent='Web Bluetooth is unavailable here.'
  $('connect').disabled=true
 }
+let connecting=false
 $('connect').onclick=async()=>{
- if(device && device.gatt.connected){device.gatt.disconnect(); reset();return}
+ if(connecting)return
+ if(device?.gatt.connected){device.gatt.disconnect();reset();return}
+ connecting=$('connect').disabled=true
  try{
-  device=await navigator.bluetooth.requestDevice({filters:[{services:[service]}]})
-  device.addEventListener('gattserverdisconnected',reset,{once:true})
+  const watch=device=await navigator.bluetooth.requestDevice({filters:[{services:[service]}]})
+  watch.addEventListener('gattserverdisconnected',()=>{if(watch===device)reset()},{once:true})
   $('state').textContent='Waiting for the watch…'
-  const server=await device.gatt.connect()
+  const server=await watch.gatt.connect()
   const profile=await server.getPrimaryService(service)
+  let control
+  try{control=await profile.getCharacteristic(service.slice(0,-1)+'d')}catch{}
+  if(control){
+   // Keep the connection open for one-time migration from a pre-control bond.
+   const retry=$('retryPair')
+   const current=()=>watch===device && watch.gatt.connected
+   retry.onclick=async()=>{
+    retry.disabled=true
+    $('state').textContent='Checking pairing…'
+    let reply
+    for(let i=0;i<3 && current();i++){
+     if(i)await new Promise(resolve=>setTimeout(resolve,850))
+     if(!current())return
+     try{reply=await serial(()=>control.readValue());break}catch{}
+    }
+    if(!current())return
+    retry.disabled=false
+    if(reply?.byteLength!==3 || reply.getUint8(0)!==1){
+     $('state').textContent='Pairing needed'
+     $('pairHelp').textContent='Check the pairing codes. For an older bond, select this phone once in Companion → Link details → Saved devices, then retry pairing here.'
+     $('connect').textContent='Disconnect'
+     retry.hidden=false
+     return
+    }
+    retry.hidden=true
+    retry.onclick=null
+    commands=control
+    try{await readyPhone(profile,watch,reply)}catch(e){
+     if(current()){watch.gatt.disconnect();reset();$('state').textContent=e.message}
+    }
+   }
+   await retry.onclick()
+  }else await readyPhone(profile,watch)
+ }catch(e){if(device)device.gatt.disconnect();reset();$('state').textContent=e.message}
+ finally{connecting=$('connect').disabled=false}
+}
+async function readyPhone(profile,watch,access){
   channel=await profile.getCharacteristic(service.slice(0,-1)+'1')
   try{turns=await profile.getCharacteristic(service.slice(0,-1)+'2')}catch{turns=null}
   try{files=await profile.getCharacteristic(service.slice(0,-1)+'3')}catch{files=null}
   try{clock=await profile.getCharacteristic(service.slice(0,-1)+'4')}catch{clock=null}
   try{finder=await profile.getCharacteristic(service.slice(0,-1)+'5')}catch{finder=null}
   try{homePort=await profile.getCharacteristic(service.slice(0,-1)+'c')}catch{homePort=null}
-  homeButtons(homePort?'Allow once on the watch.':'Home control unavailable.')
+  homeButtons(homePort?'Ready to share favorites.':'Home control unavailable.')
   try{remotePort=await profile.getCharacteristic(service.slice(0,-1)+'6')}catch{remotePort=null}
   try{screenPort=await profile.getCharacteristic(service.slice(0,-1)+'7')}catch{screenPort=null}
   try{designPort=await profile.getCharacteristic(service.slice(0,-1)+'8')}catch{designPort=null}
@@ -466,27 +645,33 @@ $('connect').onclick=async()=>{
   try{appPort=await profile.getCharacteristic(service.slice(0,-1)+'9')}catch{appPort=null}
   let mirror
   try{mirror=await profile.getCharacteristic(service.slice(0,-1)+'b')}catch{mirror=null}
-  await readCharge(true)
-  if(!device.gatt.connected){reset();return}
+  if(device!==watch || !watch.gatt.connected){reset();return}
+  setClientMode(!commands)
+  if(access && !access.getUint8(2))$('charge').textContent='Battery sharing off'
+  else await readCharge(true)
+  if(device!==watch || !watch.gatt.connected)return
   buttons()
   clearMirror(mirror)
-  clearApps(appPort?'Choose Allow once on W2.':'App access unavailable on this watch.')
-  resetDesign(designPort?'Allow one edit on the watch.':'Editor unavailable on this watch.')
-  clearBackup(backupPort?'Choose Allow on W2.':'Backup transfer unavailable on this watch.')
-  clearShot(screenPort?'Tap Share on the watch first.':'Screenshots unavailable on this watch.')
-  remoteButtons(remotePort?'Choose Camera or Slides on W2.':'Remotes unavailable on this watch.')
+  clearApps(appPort?'Ready to open an app.':'App access unavailable on this watch.')
+  resetDesign(designPort?'Choose a section to edit.':'Editor unavailable on this watch.')
+  clearBackup(backupPort?'Ready to receive a backup.':'Backup transfer unavailable on this watch.')
+  clearShot(screenPort?'Ready to receive.':'Screenshots unavailable on this watch.')
+  remoteButtons(remotePort?'Ready.':'Remotes unavailable on this watch.')
   finishFind(finder?'Ready for '+(device.name||'W2')+'.':'Find unavailable on this watch.')
   fileButtons()
   $('snapshot').disabled=!clock
   $('result').textContent=clock?'':'Time preview unavailable on this watch.'
-  fileStatus(!files?'Files unavailable on this watch.':job?'Resume on the same watch.':'Tap Receive on your watch.')
-  $('delivery').textContent=turns?'Allow turns on your watch.':'Directions unavailable on this watch.'
+  fileStatus(!files?'Files unavailable on this watch.':job?'Resume on the same watch.':'Choose a file to send.')
+  $('delivery').textContent=turns?'Ready to send directions.':'Directions unavailable on this watch.'
   $('connect').textContent='Disconnect'
-  $('send').disabled=$('sendTest').disabled=false
-  $('state').textContent=$('charge').textContent==='Battery unavailable'
+  $('device').classList?.add('connected')
+  const blocked=access && !access.getUint8(1)
+  $('send').disabled=$('sendTest').disabled=!!blocked
+  $('messageStatus').textContent=blocked?'Messages were disabled at pairing.':''
+  if(blocked)clearMirror(null)
+  $('state').textContent=!commands && $('charge').textContent==='Battery unavailable'
    ? 'Connected. On W2 open Companion → Link details → Saved devices. Approve this phone and check Battery out, then retry.'
    : 'Connected'
- }catch(e){if(device)device.gatt.disconnect();reset();$('state').textContent=e.message}
 }
 let previewMessage=null
 function clearExcerpt(){
@@ -544,8 +729,8 @@ async function postMessageBytes(data){
  try{
   $('send').disabled=$('sendTest').disabled=true
   await serial(()=>{if(target===channel)return target.writeValueWithResponse(data)})
-  if(target===channel)$('state').textContent='Delivered to W2'
- }catch(e){if(target===channel)$('state').textContent=e.message}
+  if(target===channel)$('messageStatus').textContent=$('state').textContent='Delivered to W2'
+ }catch(e){if(target===channel)$('messageStatus').textContent=e.message}
  finally{setTimeout(()=>{if(channel===target)$('send').disabled=$('sendTest').disabled=false},1100)}
 }
 async function sendTurn(action){
@@ -567,12 +752,16 @@ async function sendTurn(action){
  if(data.length>256){$('delivery').textContent='Shorten the street or destination.';return}
  try{
   buttons(true)
-  await serial(()=>target.writeValueWithResponse(data))
+  await serial(async()=>{
+   if(target!==turns)return
+   if(action==='cue')await startControl(2)
+   if(target===turns)await target.writeValueWithResponse(data)
+  })
   if(target!==turns)return
   lastCue=action==='finish'?null:packet
-  $('delivery').textContent=lastCue?'Sent to watch.':'Directions ended. Allow turns again to restart.'
+  $('delivery').textContent=lastCue?'Sent to watch.':'Directions ended.'
  }catch(e){
-  if(target===turns)$('delivery').textContent='Check Allow turns and the connection. '+e.message
+  if(target===turns)$('delivery').textContent='Could not send directions. '+e.message
  }finally{setTimeout(()=>{if(target===turns)buttons()},1100)}
 }
 $('directions').onsubmit=e=>{e.preventDefault();return sendTurn(e.submitter?.id || 'cue')}
@@ -588,18 +777,21 @@ $('compare').onsubmit=async e=>{
  }
  $('snapshot').disabled=true
  try{
-  await serial(()=>{
+  const gap=await serial(async()=>{
+   if(target!==clock)return
+   await startControl(4)
    if(target!==clock)return
    const t=new Date()
    if(t.getFullYear()<1900 || t.getFullYear()>2155)throw Error('Check phone year.')
    const frame=Uint8Array.of(1,t.getFullYear()-1900,t.getMonth(),t.getDate(),
       t.getHours(),t.getMinutes(),t.getSeconds(),0,0,level)
    new DataView(frame.buffer).setInt16(7,-t.getTimezoneOffset())
-   return target.writeValueWithResponse(frame)
+   await target.writeValueWithResponse(frame)
+   if(commands && target===clock)return new TextDecoder().decode(await target.readValue())
   })
-  if(target===clock)$('result').textContent='Preview sent. Compare on the watch.'
+  if(target===clock)$('result').textContent=gap?'Phone minus watch · '+gap:'Preview sent. Compare on the watch.'
  }catch(e){
-  if(target===clock)$('result').textContent='Check Allow once and the connection. '+e.message
+  if(target===clock)$('result').textContent='Could not compare clocks. '+e.message
  }finally{if(target===clock)$('snapshot').disabled=false}
 }
 const reasons=['','Low battery','Watch busy','Need space','Name in use','Invalid file',
@@ -646,6 +838,7 @@ async function transfer(){
    frame.set(bytes,9)
    return serial(()=>{if(current())return target.writeValueWithResponse(frame)})
   }
+  if(!j.started && !j.cancel)await serial(()=>current() && startControl(3))
   let interrupted
   while(current()){
    const value=await serial(()=>current()?target.readValue():null)
@@ -676,7 +869,7 @@ async function transfer(){
      showFiles()
     }
     fileStatus(state==='C'?'Saved on watch. Version '+j.version+
-     (pendingFiles.length?' · Next, tap Done and Receive on W2.':''):reason+'. Tap Done on watch.')
+     (pendingFiles.length?' · Ready for the next file.':''):reason+'.')
     return
    }
    if(j.cancel){await write('X',0);continue}
@@ -708,7 +901,7 @@ async function transfer(){
    if(job?.cancel){
     job=null
     fileStatus('Stopped here. Check the result and close Receive on the watch.')
-   }else fileStatus('Check Receive on the watch and retry. '+e.message)
+   }else fileStatus('Transfer interrupted. '+e.message)
   }
  }finally{
   if(current()){operation=null;fileButtons()}
@@ -788,13 +981,14 @@ async function findStep(s){
  }
  try{
   await serial(async()=>{
+   if(live() && !s.started && !s.stop && !s.phone)await startControl(5)
    let r=await read()
    if(!s.started && !s.stop){
     if(s.phone){
      s.id=crypto.getRandomValues(new Uint32Array(1))[0]||1
      r=await send('P',r)
     }else{
-     if(r.watch!==ready)return finishFind('Allow Find watch on W2 first.')
+     if(r.watch!==ready)return finishFind(commands?'Find unavailable.':'Allow Find watch on W2 first.')
      s.id=r.wid
      r=await send('W',r)
     }
@@ -839,7 +1033,7 @@ async function findStep(s){
    s.timer=setTimeout(()=>findStep(s),s.stop?0:750)
   }
  }catch{
-  if(live())finishFind('Request failed. Check approval and connection. Remote state unknown.')
+  if(live())finishFind('Request failed. Check the connection. Remote state unknown.')
  }
 }
 function beginFind(phone){
@@ -876,7 +1070,7 @@ document.addEventListener?.('visibilitychange',()=>{
   stopHome()
   leaveApps()
   if(remote)closeRemote()
-  if(backupJob)clearBackup('Page hidden. Backup cleared.')
+  if(backupJob && !backupJob.picking)clearBackup('Page hidden. Backup cleared.')
   if(shotJob)clearShot('Page hidden. Preview cleared.')
  }
 })
@@ -1021,6 +1215,7 @@ $('homeStart').onclick=async()=>{
  const s=homeGrant={origin:url.origin,token,ids,port:homePort,id:0,seq:0,abort:new AbortController()}
  homeButtons('Checking the watch and your favorites…')
  try{
+  await serial(()=>homeLive(s) && startControl(12))
   const r=await homeRequest(s)
   if(r.phase!==1 || r.seq!==0)throw Error()
   s.id=r.id
@@ -1044,7 +1239,7 @@ $('homeStart').onclick=async()=>{
    await pollHome(s)
   }
  }catch{
-  if(homeGrant===s)stopHome('Check Allow once, server access, entity IDs and distinct short names.')
+  if(homeGrant===s)stopHome('Check the connection, server, entity IDs and distinct short names.')
  }
 }
 $('homeStop').onclick=()=>stopHome()
@@ -1282,9 +1477,10 @@ async function beginRemote(mode){
  $('remoteDialog').showModal()
  guardRemote(s,30000)
  try{
+  await serial(()=>currentRemote(s) && startControl(6,mode))
   const r=await serial(()=>readRemote(s))
   checkRemote(s)
-  if(r.phase!==1 || r.mode!==mode || !r.sid)throw Error('Tap Allow once on the matching watch screen.')
+  if(r.phase!==1 || r.mode!==mode || !r.sid)throw Error('Remote unavailable. Try again when W2 is idle.')
   s.sid=r.sid
   if(mode===1)await startLens(s)
   else if(!await showSlide(s,1))throw Error('Cannot display the first slide.')
@@ -1324,12 +1520,14 @@ function clearShot(message){
   s.data=null
   $('shotImage').removeAttribute('src')
   $('shotSave').removeAttribute('href')
+  $('shotSave').onclick=null
   if(s.url)URL.revokeObjectURL(s.url)
   if(s.id && !s.done && screenPort===s.port){
    serial(()=>screenPort===s.port?s.port.writeValueWithResponse(shotCommand('X',s.id,0)):null).catch(()=>{})
   }
  }
- $('shotImage').hidden=$('shotSave').hidden=true
+ $('freeze').onclick=null
+ $('freeze').hidden=$('shotImage').hidden=$('shotSave').hidden=true
  $('shotCancel').disabled=true
  $('shotCancel').textContent='Cancel'
  $('receiveShot').disabled=!screenPort
@@ -1369,7 +1567,7 @@ async function receiveShot(){
  const image=$('shotImage')
  $('receiveShot').disabled=true
  $('shotCancel').disabled=false
- $('shotStatus').textContent='Checking approval…'
+ $('shotStatus').textContent='Checking watch…'
  function active(){
   if(shotJob!==s || s.port!==screenPort || document.hidden)throw Error('Session closed.')
  }
@@ -1385,7 +1583,14 @@ async function receiveShot(){
  }
  try{
   guard()
+  await serial(()=>{active();return startControl(7)})
   for(;;){
+   if(s.freeze){
+    await write('X',0)
+    active()
+    $('freeze').hidden=true
+    break
+   }
    const info=await read()
    // Cancel may happen before the first read reveals the grant ID.
    // Later reads already have an ID and clearShot has sent their cancel.
@@ -1408,7 +1613,7 @@ async function receiveShot(){
     continue
    }
    if(info.byteLength!==13 || ![73,76].includes(info.getUint8(0)))
-     throw Error(s.live?'Live view ended.':'Allow live view or share a screenshot on W2.')
+     throw Error(s.live?'Live view ended.':'Screen unavailable. Return to a public menu.')
    const live=info.getUint8(0)===76
    if(s.id && (!live || !s.live || s.id!==info.getUint32(1)))throw Error('Session changed.')
    s.live=live
@@ -1421,6 +1626,11 @@ async function receiveShot(){
    while(offset<size){
     const v=await read()
     active()
+    if(s.live && v.byteLength===1 && v.getUint8(0)===45){
+     s.done=true
+     clearShot('Live view ended. Preview cleared.')
+     return
+    }
     const n=v.byteLength-7
     if(n<=0 || n>503 || n>size-offset || v.getUint8(0)!==68 ||
        v.getUint32(1)!==s.id || v.getUint16(5)!==seq++)throw Error('Interrupted or out of order.')
@@ -1428,13 +1638,14 @@ async function receiveShot(){
     offset+=n
     guard()
     const percent=Math.floor(offset*100/size)
-    if(!s.live && progress!==percent){
+    if((!s.live || !s.frames) && progress!==percent){
      progress=percent
-     $('shotStatus').textContent='Receiving · '+percent+'%'
+     $('shotStatus').textContent=(s.live?'First frame':'Receiving')+' · '+percent+'%'
     }
    }
    if(shotCRC(s.data)!==crc || !validShot(s.data))throw Error('Invalid PNG.')
    const blob=new Blob([s.data],{type:'image/png'})
+   if(globalThis.w2Save)s.png=blob
    s.data.fill(0)
    s.data=null
    if(s.url)URL.revokeObjectURL(s.url)
@@ -1447,7 +1658,8 @@ async function receiveShot(){
    active()
    if(s.live){
     s.frames=(s.frames||0)+1
-    image.hidden=false
+    $('freeze').hidden=image.hidden=false
+    $('freeze').onclick=()=>{s.freeze=true}
     $('shotStatus').textContent='Live · '+s.frames+(s.frames===1?' update':' updates')+' · view only'
     $('shotCancel').textContent='Stop live view'
     guard()
@@ -1460,6 +1672,17 @@ async function receiveShot(){
   clearTimeout(s.timer)
   $('shotStatus').textContent='Received · 400 × 400 PNG'
   $('shotSave').href=s.url
+  if(globalThis.w2Save)$('shotSave').onclick=async event=>{
+   event.preventDefault()
+   if(shotJob!==s || document.hidden || s.saving)return
+   s.saving=true
+   try{
+    await globalThis.w2Save('W2-screen.png',s.png)
+    if(!shotJob || shotJob===s)$('shotStatus').textContent='PNG saved.'
+   }catch(e){
+    if(!shotJob || shotJob===s)$('shotStatus').textContent=e.message
+   }finally{s.saving=false}
+  }
   image.hidden=$('shotSave').hidden=false
   $('shotCancel').textContent='Discard'
  }catch(err){
@@ -1501,13 +1724,13 @@ async function receiveBackup(){
  const b=backupJob={port:backupPort}
  $('receiveBackup').disabled=true
  $('cancelBackup').disabled=false
- $('backupStatus').textContent='Checking approval…'
+ $('backupStatus').textContent='Checking watch…'
  function active(){
   if(backupJob!==b || b.port!==backupPort || document.hidden)throw Error('Session closed.')
  }
  function guard(ms=12000){
   clearTimeout(b.timer)
-  b.timer=setTimeout(()=>{if(backupJob===b)clearBackup('Timed out. Start again on W2.')},ms)
+  b.timer=setTimeout(()=>{if(backupJob===b)clearBackup('Timed out. Try again.')},ms)
  }
  function read(){
   return serial(()=>{active();return b.port.readValue()})
@@ -1517,9 +1740,10 @@ async function receiveBackup(){
  }
  try{
   guard()
+  await serial(()=>{active();return startControl(10,$('backupChoice').selectedIndex)})
   const info=await read()
   active()
-  if(info.byteLength!==13 || info.getUint8(0)!==73)throw Error('Tap Allow on W2 first.')
+  if(info.byteLength!==13 || info.getUint8(0)!==73)throw Error(commands?'Backup unavailable.':'Tap Allow on W2 first.')
   const size=info.getUint32(5),crc=info.getUint32(9)
   b.id=info.getUint32(1)
   if(!b.id || !size || size>256*1024)throw Error('Invalid backup size.')
@@ -1557,7 +1781,24 @@ async function receiveBackup(){
   save.hidden=confirm.hidden=false
   $('backupStatus').textContent=item.section+' · '+item.created+' · '+size+' bytes · Save within two minutes.'
   guard(120000)
-  save.onclick=()=>{
+  save.onclick=async event=>{
+   if(globalThis.w2Save){
+    event.preventDefault()
+    if(backupJob!==b || b.confirming || document.hidden || b.picking)return
+    b.picking=true
+    save.hidden=true
+    save.onclick=null
+    save.removeAttribute('href')
+    URL.revokeObjectURL(b.url)
+    b.url=null
+    $('backupStatus').textContent='Choose a private folder.'
+    try{await globalThis.w2Save(save.download,blob)}
+    catch(e){
+     if(backupJob===b)clearBackup(e.message+' Watch copy kept.')
+     return
+    }finally{b.picking=false}
+    if(backupJob===b)$('backupStatus').textContent='Saved. Check the file before confirming receipt.'
+   }
    if(backupJob===b && !b.confirming){
     b.download=true
     confirm.disabled=false
@@ -1570,7 +1811,7 @@ async function receiveBackup(){
     await write('C',crc)
     active()
     b.done=true
-    clearBackup('Receipt confirmed. Keep or delete the watch export on W2.')
+    clearBackup('Backup received.')
    }catch{if(backupJob===b)clearBackup('Could not confirm. Check the watch.')}
   }
  }catch(err){
@@ -1599,7 +1840,9 @@ $('appLoad').onclick=async()=>{
  $('appLoad').disabled=true
  $('appStatus').textContent='Checking the watch…'
  try{
-  const offer=await serial(()=>{
+  const offer=await serial(async()=>{
+   if(!currentApps(s))throw Error()
+   await startControl(9)
    if(!currentApps(s))throw Error()
    return s.port.readValue()
   })
@@ -1618,9 +1861,9 @@ $('appLoad').onclick=async()=>{
   $('appStop').onclick=()=>chooseApp(s,255)
   $('appChoices').hidden=false
   $('appStatus').textContent='Choose one app within '+seconds+' seconds. W2 will open it locally.'
-  s.timer=setTimeout(()=>{if(appGrant===s)clearApps('Expired. Allow again on W2.')},seconds*1000)
+  s.timer=setTimeout(()=>{if(appGrant===s)clearApps('Expired. Reload the app list.')},seconds*1000)
  }catch{
-  if(appGrant===s)clearApps('No active approval. Open Phone apps on W2 and allow once.')
+  if(appGrant===s)clearApps('App list unavailable. Try again when W2 is idle.')
  }
 }
 async function chooseApp(s,index){
@@ -1640,11 +1883,11 @@ async function chooseApp(s,index){
   })
   if(appGrant===s)clearApps(index===255?'Access stopped.':$('app'+index).textContent+' opened on W2.')
  }catch{
-  if(appGrant===s)clearApps('Selection unavailable. Check W2 before allowing again.')
+  if(appGrant===s)clearApps('Selection unavailable. Reload the app list.')
  }
 }
 function leaveApps(){
- if(appGrant)clearApps('App list closed. Stop access on W2 or let it expire.')
+ if(appGrant)clearApps('App list closed.')
 }
 globalThis.addEventListener?.('pagehide',leaveApps)
 $('appSection').ontoggle=()=>{if(!$('appSection').open)leaveApps()}
@@ -1716,6 +1959,7 @@ for(const [id,section] of Object.entries({Settings:'designPanel',Live:'shotPanel
 const editor=id=>$('design'+id)
 function resetDesign(text){
  design=designRequest=null
+ $('sectionChoice').disabled=false
  editor('Settings').replaceChildren?.()
  editor('Status').textContent=text
  editor('Load').disabled=!designPort
@@ -1844,9 +2088,7 @@ function updateDesign(){
  next.forEach((value,i)=>{if(value!==base[i])changes.push(labels[i])})
  editor('Delta').textContent=!valid?'Check your selections and times.':changes.length?
   'Changed · '+changes.join(', '):'No changes yet.'
- const bytes=new TextEncoder().encode(JSON.stringify({scope,before:base,after:next})).length
- editor('Size').textContent='16-byte proposal · about '+bytes+' bytes of undo data in settings. '+
-  (design.flags&8?'Settings survive restart.':'Storage unconfirmed. Changes may disappear at restart.')
+ editor('Size').textContent=design.flags&8?'':'Storage unconfirmed. Changes may disappear at restart.'
  editor('Export').disabled=!valid || !!designRequest
  editor('Send').disabled=!valid || !changes.length || !!designRequest
  return next
@@ -1959,9 +2201,16 @@ editor('Export').onclick=()=>{
  const values=updateDesign()
  if(editor('Export').disabled)return
  const text=JSON.stringify(designPreset(values,design.scope),null,2)
+ const blob=new Blob([text],{type:'application/json'})
+ if(globalThis.w2Save){
+  const session=design
+  return globalThis.w2Save('W2-preset.json',blob).then(()=>{
+   if(session===design)editor('FileStatus').textContent='Preset saved.'
+  },e=>{if(session===design)editor('FileStatus').textContent=e.message})
+ }
  const a=document.createElement('a')
  a.download='W2-preset.json'
- a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+ a.href=URL.createObjectURL(blob)
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
@@ -2000,24 +2249,27 @@ async function designIO(action){
  }
  const request=designRequest={}
  const current=()=>port===designPort && designRequest===request
+ $('sectionChoice').disabled=true
  editor('Send').disabled=editor('Load').disabled=editor('Check').disabled=true
  editor('Status').textContent='Checking watch…'
  try{
   const state=await serial(async()=>{
    if(!current())return
+   if(action==='load')await startControl(8,Number($('sectionChoice').value))
    if(frame)await port.writeValueWithResponse(frame)
    if(current())return designReport(await port.readValue())
   })
   if(!current())return
   designRequest=null
   if(action==='load'){
+   if(commands && state.scope!==Number($('sectionChoice').value))throw Error('Section changed.')
    if(state.phase!==1 || !state.id || (![1,2,3].includes(state.scope) && !manager[state.scope])){
-    resetDesign('Tap Allow once on W2 before loading.')
+    resetDesign('Section unavailable. Try loading again.')
     return
    }
    design=state
    editor('Check').hidden=true
-   editor('Status').textContent='Loaded · edit one draft before permission expires.'
+   editor('Status').textContent='Loaded · review changes before applying.'
    populateDesign()
   }else if(!prior || state.id!==prior.id){
    resetDesign('Edit session changed. Check W2.')
@@ -2033,11 +2285,12 @@ async function designIO(action){
   }
  }catch(e){
   if(current()){
-   resetDesign('No confirmation. Check W2 before editing again. '+e.message)
+   resetDesign('No confirmation. Reload to check the latest settings. '+e.message)
    editor('Status').scrollIntoView?.({block:'center'})
   }
  }finally{
   if(port===designPort && !designRequest){
+   $('sectionChoice').disabled=false
    editor('Check').disabled=false
    editor('Load').disabled=!editor('Check').hidden
   }
@@ -2047,5 +2300,73 @@ editor('Load').onclick=()=>designIO('load')
 editor('Check').onclick=()=>designIO('check')
 editor('Form').oninput=updateDesign
 editor('Form').onsubmit=e=>{e.preventDefault();return designIO('send')}
+
+// Keep each task mounted so changing tabs preserves form input without reconnecting.
+function setupNavigation(){
+ const groups={
+  Watch:['dashboard','designPanel','appSection','findPanel','clockPanel'],
+  Share:['message','mirrorPanel','turnPanel'],
+  Remotes:['shotPanel','remotePanel','homePanel'],
+  Files:['filePanel','backupPanel']
+ }
+ const labels={designPanel:'Watch settings',appSection:'Open an app',findPanel:'Find a device',
+  clockPanel:'Compare clocks',message:'Send a notification',mirrorPanel:'Mirror an alert',
+  turnPanel:'Phone turns',shotPanel:'Live screen',remotePanel:$('remoteTab').textContent,
+  homePanel:'Smart home',filePanel:'Send files',backupPanel:'Watch backup'}
+ const tabs=document.querySelectorAll('#tabs button')
+ const sections=document.querySelectorAll('#sections button')
+ let active
+ function display(page){
+  const group=Object.keys(groups).find(key=>groups[key].includes(page))
+  if(!group || page===active)return
+  const home=page==='dashboard'
+  if(active==='shotPanel' && shotJob)clearShot('Preview cleared.')
+  if(active==='appSection' && appGrant)leaveApps()
+  if(active==='homePanel')stopHome()
+  if(active==='findPanel' && search)stopFind()
+  if(active==='backupPanel' && backupJob)clearBackup('Backup cleared.')
+  active=page
+  for(const tab of tabs)tab.setAttribute('aria-current',tab.dataset.group===group?'page':'false')
+  for(const button of sections){
+   const id=button.dataset.page
+   button.hidden=!groups[group].includes(id) || ((id==='homePanel' || id==='remotePanel') && $(id).hidden)
+   button.setAttribute('aria-current',id===page?'page':'false')
+  }
+  $('dashboard').hidden=!home
+  $('message').hidden=page!=='message'
+  $('sections').hidden=group==='Watch'
+  $('sectionTitle').hidden=home
+  $('sectionTitle').textContent=labels[page]||''
+  $('back').hidden=home
+  for(const panel of document.querySelectorAll('main > details'))panel.open=page===panel.id
+  window.scrollTo(0,0)
+  if(!home)$('sectionTitle').focus({preventScroll:true})
+ }
+ function navigate(page){
+  if(page===active)return
+  if(page==='dashboard'){history.back();return}
+  if(active==='dashboard')history.pushState({page},'')
+  else history.replaceState({page},'')
+  display(page)
+ }
+ for(const tab of tabs)tab.onclick=()=>navigate(groups[tab.dataset.group][0])
+ for(const item of document.querySelectorAll('[data-page]'))item.onclick=()=>{
+  navigate(item.dataset.page)
+  if(commands && item.id==='goApps')$('appLoad').click()
+  if(commands && item.id==='goSettings' && !design)editor('Load').click()
+ }
+ $('back').onclick=()=>navigate('dashboard')
+ window.addEventListener('popstate',e=>display(e.state?.page||'dashboard'))
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && active!=='dashboard' && !$('remoteDialog').open)navigate('dashboard')
+ })
+ $('sectionChoice').onchange=()=>{
+  resetDesign('Load this section to edit.')
+  if(designPort)designIO('load')
+ }
+ $('backupChoice').onchange=()=>{if(backupJob)clearBackup('Ready to receive a backup.')}
+ display(history.state?.page||'dashboard')
+}
+if(document.querySelectorAll)setupNavigation()
 </script>
 </html>

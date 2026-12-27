@@ -32,7 +32,7 @@ The entire static site is in `build/w2-browser`. It uses relative paths and can 
 
 ## Simulate a phone
 
-Choose **W2 Link** or **Gadgetbridge** in the top bar and select **Connect to W2** on the phone. The browser automatically pairs the simulated devices and handles watch approvals. Use the phone to start each demo. The physical watch still requires its normal approvals.
+Choose **W2 Link** or **Gadgetbridge** in the top bar and select **Connect to W2** on the phone. The browser automatically pairs the simulated devices. Use the Watch, Share, Remotes and Files tabs at the bottom of the phone. W2 Link uses the same control requests as the physical client after pairing.
 
 **Open on watch** is optional navigation. Choose **Watch** to return to the controls and keep the connection open. Switching clients, disconnecting or stopping sharing on W2 ends the session.
 
@@ -40,9 +40,9 @@ Choose **W2 Link** or **Gadgetbridge** in the top bar and select **Connect to W2
 | --- | --- |
 | Launch a watch app | In W2 Link choose **Open an app** and pick one. |
 | Edit a face | Choose **Watch settings**, change the accent and select **Apply to watch**. Use the section selector for intervals and other preferences. |
-| Live view | Select **Live screen** in W2 Link. Opening a private screen such as Inbox ends the preview. |
-| Backup or file transfer | Choose **Watch backup** to receive a copy of demo data. Under **Send files**, select a file and press **Send file** to save it in temporary watch storage. |
-| Directions or time | Send a cue under **Phone turns** or choose **Compare** under **Compare clocks**. The watch opens the corresponding screen. |
+| Live view | Select **Live screen → Start live view** in W2 Link. Opening a private screen such as Inbox ends the preview. |
+| Backup or file transfer | Choose **Files → Backup → Receive backup** to receive a copy of demo data. Under **Files → Send files**, select a file and press **Send file** to save it in temporary watch storage. |
+| Directions or time | Send a cue under **Share → Turns** or choose **Compare** under **Compare clocks**. The watch opens the corresponding screen. |
 | Incoming call or message | Select Gadgetbridge and connect. Edit the sample sender and message. Send an alert, remove it or start and end a call notification. |
 | Weather | Choose **3-day forecast** in Gadgetbridge. The simulated watch saves and displays the Portland forecast. |
 | Media | Press **Play** in Gadgetbridge. The watch opens the player and follows track changes. Pause or skip from either device. This exchanges metadata and commands only. |

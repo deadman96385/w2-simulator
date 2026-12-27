@@ -17,6 +17,7 @@ from w2_phone_time import PhoneTime, Preview, TIME_SERVICE, TIME_SET
 from w2_asteroid import DISCOVERY, ALERTS, BATTERY, AlertChannel, BatteryLevel
 from w2_link_activity import track_errors, Activity
 from w2_link_consent import Consent
+from w2_link_control import ControlChannel
 from w2_mirror import Mirrors
 from w2_pager import Pager, PageBus, HID
 from w2_notifications import policy
@@ -52,6 +53,7 @@ APP_CHAR = UUID[:-1] + '9'
 BACKUP_CHAR = UUID[:-1] + 'a'
 MIRROR_CHAR = UUID[:-1] + 'b'
 HOME_CHAR = UUID[:-1] + 'c'
+CONTROL_CHAR = UUID[:-1] + 'd'
 READ = PropertyAccess.READ
 
 
@@ -230,7 +232,7 @@ class Companion:
         self.weather_channels = {}
         self.weather_offer = WeatherOffer()
         self.turn_channel = self.file_channel = self.time_channel = None
-        self.home_channel = None
+        self.commands = self.home_channel = None
         self.find_channel = self.remote_channel = self.screen_channel = self.design_channel = self.app_channel = self.backup_channel = None
         self.preview = Preview()
         self.files = Receiver()
@@ -278,6 +280,7 @@ class Companion:
             if self.consent.session is None:
                 self.consent.session = {}
             self.consent.session[feature] = not self.enabled(feature)
+            self.consent.remember()
         else:
             self.watch.opts['share_'+feature] = not self.enabled(feature)
         if not self.enabled(feature):
@@ -320,6 +323,8 @@ class Companion:
         self.watch.dirty = True
 
     def lost(self, removed=False, *, forgotten=False):
+        if self.commands:
+            self.commands.invalidate()
         if self.pager:
             self.pager.finish('Disconnected' if self.pager.closing else 'Link lost')
             return
@@ -360,6 +365,7 @@ class Companion:
         self.connected = False
         self.activity.disconnect()
         if removed:
+            self.consent.forget(self.allowed)
             self.consent.session = None
             self.activity.reset('Device removed' if forgotten else 'Approval lost')
             self.message_session = object()
@@ -409,36 +415,37 @@ class Companion:
                 and (MANAGERS | {ADAPTER}).intersection(message.body[1])):
             self.unavailable('Adapter removed')
             return
-        if message.member == 'InterfacesRemoved' and 'org.bluez.Device1' in message.body[1]:
-            self.switch.drop(message.body[0])
-            self.consent.invalidate(message.body[0])
-        if message.member == 'PropertiesChanged' and message.body[0] == 'org.bluez.Device1':
-            changes, invalid = message.body[1:]
-            if (any(k in invalid or k in changes and not changes[k].value
-                    for k in ('Connected', 'Paired', 'Bonded')) or 'Blocked' in invalid
-                    or 'Blocked' in changes and changes['Blocked'].value):
-                self.switch.drop(message.path)
-            if {'Paired', 'Connected', 'Bonded', 'Blocked'} & (set(changes) | set(invalid)):
-                self.consent.invalidate(message.path)
         device = self.allowed or self.pending_device or (self.pager and self.pager.peer)
-        if not device:
-            return
-        if (message.interface == 'org.freedesktop.DBus.ObjectManager' and message.member == 'InterfacesRemoved'
-                and message.body[0] == device and 'org.bluez.Device1' in message.body[1]):
-            self.pending_device = None
-            self.answer(False)
-            self.lost(True, forgotten=True)
-        elif (message.path == device and message.interface == 'org.freedesktop.DBus.Properties'
-              and message.member == 'PropertiesChanged' and message.body[0] == 'org.bluez.Device1'):
+        if (message.member == 'InterfacesRemoved' and message.interface == 'org.freedesktop.DBus.ObjectManager'
+                and 'org.bluez.Device1' in message.body[1]):
+            path = message.body[0]
+            self.consent.forget(path)
+            self.switch.drop(path)
+            self.consent.invalidate(path)
+            if path == device:
+                self.pending_device = None
+                self.answer(False)
+                self.lost(True, forgotten=True)
+        elif (message.member == 'PropertiesChanged' and message.interface == 'org.freedesktop.DBus.Properties'
+              and message.body[0] == 'org.bluez.Device1'):
+            path = message.path
             props, invalid = message.body[1:]
             revoked = (any(key in invalid or (key in props and not props[key].value)
                            for key in ('Paired', 'Bonded')) or 'Blocked' in invalid
                        or ('Blocked' in props and props['Blocked'].value))
+            if {'Paired', 'Connected', 'Bonded', 'Blocked'} & (set(props) | set(invalid)):
+                self.consent.invalidate(path)
             if revoked or 'Connected' in invalid or ('Connected' in props and not props['Connected'].value):
-                self.pending_device = None
-                self.answer(False)
-                self.lost(revoked)
-            elif 'Connected' in props:
+                if revoked:
+                    self.consent.forget(path)
+                self.switch.drop(path)
+                if path == device:
+                    self.pending_device = None
+                    self.answer(False)
+                    self.lost(revoked)
+                elif self.commands and path == self.watch.opts.get('link_phone', {}).get('path'):
+                    self.commands.invalidate()
+            elif path == device and 'Connected' in props:
                 if self.switch.busy:
                     self.switch.online = True
                 else:
@@ -542,7 +549,7 @@ class Companion:
         self.weather_channels = {}
         self.weather_offer = WeatherOffer()
         self.turn_channel = self.file_channel = self.time_channel = None
-        self.home_channel = None
+        self.commands = self.home_channel = None
         self.find_channel = self.remote_channel = self.screen_channel = self.design_channel = self.app_channel = self.backup_channel = None
         self.preview = Preview()
         self.close_files()
@@ -670,6 +677,8 @@ class Companion:
                 self.bus.export(SERVICE + '/char10', self.mirror_channel)
                 self.home_channel = HomeChannel(self, SERVICE, HOME_CHAR)
                 self.bus.export(SERVICE + '/char11', self.home_channel)
+                self.commands = ControlChannel(self, SERVICE, CONTROL_CHAR)
+                self.bus.export(SERVICE + '/char12', self.commands)
             if not self.pager:
                 setup = ROOT + '/service4'
                 self.setup_channel = SwitchChannel(self, setup)

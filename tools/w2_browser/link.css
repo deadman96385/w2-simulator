@@ -1,7 +1,7 @@
 :root { font-size: 14px; scrollbar-width: thin; scrollbar-color: #36414f transparent }
 body { margin: 0 }
-main { padding: 16px 18px 22px; margin: auto; overflow-wrap: anywhere }
-main > p:not(:first-of-type), main > details:first-of-type, #homePanel, #remotePanel { display: none }
+main { padding: 0 14px 6rem; margin: auto; overflow-wrap: anywhere }
+#remoteTab { display: none }
 h1 { margin: 0; font-size: 23px }
 p { font-size: 13px; line-height: 1.45; margin: 9px 0 14px }
 input,textarea,button,select { padding: 11px; border-radius: 12px; margin: 6px 0 10px }

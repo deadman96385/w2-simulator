@@ -291,6 +291,7 @@ class Bluetooth:
                 raise Unavailable('Unknown action')
             current = await refresh()
             if action == 'Forget' and current is None:
+                w.link.consent.forget(peer.path)
                 if w.link.allowed == peer.path:
                     w.link.lost(True)
                 return

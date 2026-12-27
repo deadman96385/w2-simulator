@@ -93,8 +93,20 @@ class Preview:
 
 class PhoneTime(Characteristic):
     def __init__(self, link, path, uuid):
-        super().__init__(link, path, uuid, ['write', 'encrypt-authenticated-write'])
         self.asteroid = uuid == TIME_SET
+        flags = ['write', 'encrypt-authenticated-write']
+        if not self.asteroid:
+            flags += ['read', 'encrypt-authenticated-read']
+        super().__init__(link, path, uuid, flags)
+
+    @method()
+    def ReadValue(self, options: 'a{sv}') -> 'ay':
+        link = self.link
+        link.check(options)
+        if (self is not link.time_channel or self.asteroid or link.gadgetbridge
+                or link.preview.expire() or not link.preview.sample):
+            raise DBusError('org.bluez.Error.NotPermitted', 'Compare clocks first')
+        return difference(link.preview.sample.delta).encode()
 
     @method()
     @track_errors('time')

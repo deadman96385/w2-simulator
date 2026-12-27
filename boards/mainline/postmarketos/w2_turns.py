@@ -34,7 +34,7 @@ class Directions:
         self.end()
 
     def end(self):
-        self.enabled = self.expired = False
+        self.enabled = self.expired = self.direct = False
         self.line = 0
         self.card = None
 
@@ -118,6 +118,10 @@ class TurnChannel(Characteristic):
         w = link.watch
         if changed and not (w.ringing or w.recording or w.inbox.is_quiet):
             w.buzz('turn')
+            if (link.turns.direct and w.page in ('companion', 'home', 'linkinfo', 'linkstatus')
+                    and not (w.dimmed or w.concealed or w.mode_dim or w.workout_locked
+                             or link.shot.live or link.find.ringing)):
+                w.push('phoneturn')
 
 
 class TurnPages:
